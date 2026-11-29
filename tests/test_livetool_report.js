@@ -73,7 +73,11 @@ function makeSandbox(opts) {
             setOn: function (on) { isReportOn = !!on; },
             setRules: function (rules) { reportWordList = rules || {}; },
             resetDone: function () { reportDoneCids = {}; },
-            getDone: function () { return reportDoneCids; }
+            getDone: function () { return reportDoneCids; },
+            sortedRules: LiveTool_Report_sortedRules,
+            setMinInterval: function (ms) { LIVE_TOOL_REPORT_MIN_INTERVAL = ms; },
+            getQueue: function () { return reportQueue; },
+            getLastSentAt: function () { return reportLastSentAt; }
         };
         `
     );
@@ -90,6 +94,8 @@ function makeSandbox(opts) {
         ExUIStub
     );
 
+    /* 老用例默认不限速（间隔 0），限速行为由 ⑦ 单独用 minInterval 打开 */
+    api.setMinInterval(opts.minInterval === undefined ? 0 : opts.minInterval);
     return { dom, win, api, sentReports, warnings, messages };
 }
 
@@ -230,10 +236,18 @@ function testPanelWiring() {
     // 加规则
     win.document.getElementById("report__word").value = "广告";
     win.document.getElementById("report__reason").value = "刷屏";
+    win.document.getElementById("report__priority").value = "7";
     win.document.getElementById("report__add").click();
-    assert.deepStrictEqual(api.getRules()["广告"], { type: "1", reason: "刷屏" }, "规则必须带类型与理由入表");
+    assert.deepStrictEqual(api.getRules()["广告"], { type: "1", reason: "刷屏", priority: 7 },
+        "规则必须带类型、理由与优先级入表");
     const stored = JSON.parse(win.localStorage.getItem("ExSave_Report"));
-    assert.deepStrictEqual(stored["广告"], { type: "1", reason: "刷屏" }, "规则必须写进 ExSave_Report");
+    assert.deepStrictEqual(stored["广告"], { type: "1", reason: "刷屏", priority: 7 },
+        "规则必须写进 ExSave_Report");
+
+    /* 改规则重新填：优先级要能回读出来 */
+    win.document.getElementById("report__select").selectedIndex = 0;
+    win.document.getElementById("report__select").onclick();
+    assert.strictEqual(win.document.getElementById("report__priority").value, "7", "选中已有规则时优先级必须回填");
 
     // 开开关 → 写 ExSave_isReport 的 rooms
     const sw = win.document.getElementById("report__switch");
@@ -253,12 +267,84 @@ function testPanelWiring() {
     dom.window.close();
 }
 
+/* ⑥ 规则优先级：优先级高的先匹配，同优先级按添加先后 */
+async function testPriority() {
+    console.log("=== ⑥ 规则优先级：高优先级先命中 ===");
+    const { dom, api, sentReports } = makeSandbox();
+    api.setOn(true);
+    /* 普通词的添加顺序就是键顺序：低优先级（默认 0）在前，高优先级在后 */
+    api.setRules({
+        "广告": { type: "1", reason: "", priority: 0 },
+        "加微信": { type: "2", reason: "", priority: 9 }
+    });
+    const ordered = api.sortedRules();
+    assert.deepStrictEqual(ordered.map(function (r) { return r.key; }), ["加微信", "广告"],
+        "规则必须按优先级降序排，实际 " + JSON.stringify(ordered.map(function (r) { return r.key; })));
+
+    await api.handle(chatmsg("加微信看广告", "刷屏号", "264366275", "pid1"));
+    assert.strictEqual(sentReports.length, 1, "命中多条规则时只提交一次，实际 " + sentReports.length);
+    assert.strictEqual(sentReports[0].subt, 2, "必须采用优先级更高的规则类型 2，实际 " + sentReports[0].subt);
+
+    /* 同优先级时保持添加先后：广告在前，仍然先命中广告（类型 1） */
+    api.resetDone();
+    api.setRules({
+        "广告": { type: "1", reason: "", priority: 5 },
+        "加微信": { type: "2", reason: "", priority: 5 }
+    });
+    await api.handle(chatmsg("加微信看广告", "刷屏号", "264366275", "pid2"));
+    assert.strictEqual(sentReports[sentReports.length - 1].subt, 1, "同优先级必须按添加先后取第一条");
+
+    /* 旧规则没有 priority 字段：按 0 处理，不得报错 */
+    api.setRules({ "加微信": { type: "2", reason: "" }, "广告": { type: "1", reason: "", priority: 3 } });
+    assert.deepStrictEqual(api.sortedRules().map(function (r) { return r.key; }), ["广告", "加微信"],
+        "缺省 priority 必须按 0 处理");
+
+    console.log("✓ ⑥ 通过: 优先级降序 + 同优先级保持添加先后 + 缺省 0");
+    dom.window.close();
+}
+
+/* ⑦ 最小发送间隔：间隔内命中的先排队，到点再发；同 cid 不会重复入队 */
+async function testMinInterval() {
+    console.log("=== ⑦ 最小发送间隔：连发命中不会挤在一起 ===");
+    const { dom, api, sentReports } = makeSandbox({ minInterval: 60 });
+    api.setOn(true);
+    api.setRules({ "广告": { type: "1", reason: "" } });
+
+    await api.handle(chatmsg("广告一", "甲", "264366275", "c1"));
+    await api.handle(chatmsg("广告二", "甲", "264366275", "c2"));
+    const queued = api.getQueue();
+    assert.strictEqual(sentReports.length, 1, "第一条立即发送，第二条必须排队，实际已发 " + sentReports.length);
+    assert.strictEqual(queued.length, 1, "排队长度应为 1，实际 " + queued.length);
+    assert.strictEqual(queued[0].cid, "c2", "排队里的应是第二条弹幕");
+
+    /* 排队中的同一条弹幕再次到达：不许入队两遍 */
+    await api.handle(chatmsg("广告二", "甲", "264366275", "c2"));
+    assert.strictEqual(api.getQueue().length, 1, "排队中的 cid 重复到达不许再入队");
+
+    await waitInterval(api, 80);
+    await waitInterval(api, 0);
+    assert.strictEqual(sentReports.length, 2, "间隔到点后队列必须放出，实际已发 " + sentReports.length);
+    assert.strictEqual(sentReports[1].chatmsgid, "c2", "放出的应是排队的第二条");
+
+    console.log("✓ ⑦ 通过: 最小间隔生效，队列与去重都正确");
+    dom.window.close();
+}
+
+function waitInterval(api, ms) {
+    return new Promise(function (resolve) {
+        setTimeout(resolve, ms === undefined ? LIVE_TEST_INTERVAL_WAIT : ms);
+    });
+}
+const LIVE_TEST_INTERVAL_WAIT = 120;
+
 (async function main() {
     await testSwitchOff();
     await testHitPacket();
     await testDedupeAndSelf();
     await testGuards();
     testPanelWiring();
+    await testPriority();
+    await testMinInterval();
     console.log("=== 自动举报回归 100% 通过 ===");
 })().catch(function (e) {
     console.error("测试失败:", e && e.stack ? e.stack : e);

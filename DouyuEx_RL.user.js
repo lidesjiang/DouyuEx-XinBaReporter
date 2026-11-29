@@ -4,7 +4,7 @@
 // @homepageURL  https://github.com/xayahcore/DouyuEx-RL
 // @supportURL   https://github.com/xayahcore/DouyuEx-RL/issues
 // @icon         data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB3aWR0aD0iMTA4cHgiIGhlaWdodD0iMTA4cHgiIHZpZXdCb3g9IjAgMCAxMDggMTA4IiB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiPgogICAgPHRpdGxlPueyvueBteeQgzwvdGl0bGU+CiAgICA8ZyBpZD0i6aG16Z2iLTEiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxIiBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPgogICAgICAgIDxnIGlkPSLnsr7ngbXnkIMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuODMwNzY5LCAwLjgzMDc2OSkiIGZpbGwtcnVsZT0ibm9uemVybyI+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik01My4xNjkyMzA3LDEwNi4zMzg0NjEgQzIzLjgyNzY5MjIsMTA2LjMzODQ2MSAwLDgyLjUxMDc2OTIgMCw1My4xNjkyMzA3IEMwLDUxLjAwMzA3NjkgMS43NzIzMDc3NSw0OS4yMzA3NjkyIDMuOTM4NDYxNSw0OS4yMzA3NjkyIEwzMy40NzY5MjMsNDkuMjMwNzY5MiBDMzUuNjQzMDc2OSw0OS4yMzA3NjkyIDM3LjQxNTM4NDUsNTEuMDAzMDc3IDM3LjQxNTM4NDYsNTMuMTY5MjMwNyBDMzcuNDE1Mzg0Niw2MS44MzM4NDYxIDQ0LjUwNDYxNTQsNjguOTIzMDc2OSA1My4xNjkyMzA3LDY4LjkyMzA3NjkgQzYxLjgzMzg0NjEsNjguOTIzMDc2OSA2OC45MjMwNzY5LDYxLjgzMzg0NjEgNjguOTIzMDc2OSw1My4xNjkyMzA3IEM2OC45MjMwNzY5LDUxLjAwMzA3NjkgNzAuNjk1Mzg0Niw0OS4yMzA3NjkyIDcyLjg2MTUzODUsNDkuMjMwNzY5MiBMMTAyLjQsNDkuMjMwNzY5MiBDMTA0LjU2NjE1NCw0OS4yMzA3NjkyIDEwNi4zMzg0NjEsNTEuMDAzMDc3IDEwNi4zMzg0NjEsNTMuMTY5MjMwNyBDMTA2LjMzODQ2MSw4Mi41MTA3NjkyIDgyLjUxMDc2OTIsMTA2LjMzODQ2MSA1My4xNjkyMzA3LDEwNi4zMzg0NjEgWiIgaWQ9Iui3r+W+hCIgZmlsbD0iIzMzMzYzQSI+PC9wYXRoPgogICAgICAgICAgICA8cGF0aCBkPSJNOC4wNzM4NDYxMiw1Ny4xMDc2OTIyIEMxMC4wNDMwNzY5LDgwLjI0NjE1MzcgMjkuNTM4NDYxNSw5OC40NjE1Mzg1IDUzLjE2OTIzMDcsOTguNDYxNTM4NSBDNzYuOCw5OC40NjE1Mzg1IDk2LjI5NTM4NDYsODAuMjQ2MTUzOSA5OC4yNjQ2MTU0LDU3LjEwNzY5MjIgTDc2LjUwNDYxNTQsNTcuMTA3NjkyMiBDNzQuNjMzODQ2MSw2OC4yMzM4NDYxIDY0Ljg4NjE1MzksNzYuOCA1My4xNjkyMzA3LDc2LjggQzQxLjQ1MjMwNzYsNzYuOCAzMS43MDQ2MTU0LDY4LjIzMzg0NjEgMjkuODMzODQ2MSw1Ny4xMDc2OTIyIEw4LjA3Mzg0NjEyLDU3LjEwNzY5MjIgWiIgaWQ9Iui3r+W+hCIgZmlsbD0iI0ZGRkZGRiI+PC9wYXRoPgogICAgICAgICAgICA8cGF0aCBkPSJNNTMuMTY5MjMwOCwzLjkzODQ2MTUgQzI1Ljk5Mzg0NjEsMy45Mzg0NjE1IDMuOTM4NDYxNSwyNS45OTM4NDYxIDMuOTM4NDYxNSw1My4xNjkyMzA3IEwzMy40NzY5MjMsNTMuMTY5MjMwNyBDMzMuNDc2OTIzLDQyLjMzODQ2MTUgNDIuMzM4NDYxNSwzMy40NzY5MjMgNTMuMTY5MjMwOCwzMy40NzY5MjMgQzY0LDMzLjQ3NjkyMyA3Mi44NjE1Mzg1LDQyLjMzODQ2MTUgNzIuODYxNTM4NSw1My4xNjkyMzA3IEwxMDIuNCw1My4xNjkyMzA3IEMxMDIuNCwyNS45OTM4NDYxIDgwLjM0NDYxNTQsMy45Mzg0NjE1IDUzLjE2OTIzMDgsMy45Mzg0NjE1IFoiIGlkPSLot6/lvoQiIGZpbGw9IiNENjA5MDkiPjwvcGF0aD4KICAgICAgICAgICAgPHBhdGggZD0iTTEwMi40LDU3LjEwNzY5MjIgTDcyLjg2MTUzODUsNTcuMTA3NjkyMiBDNzAuNjk1Mzg0Niw1Ny4xMDc2OTIyIDY4LjkyMzA3Nyw1NS4zMzUzODQ1IDY4LjkyMzA3NjksNTMuMTY5MjMwNyBDNjguOTIzMDc2OSw0NC41MDQ2MTU0IDYxLjgzMzg0NjEsMzcuNDE1Mzg0NiA1My4xNjkyMzA3LDM3LjQxNTM4NDYgQzQ0LjUwNDYxNTQsMzcuNDE1Mzg0NiAzNy40MTUzODQ2LDQ0LjUwNDYxNTQgMzcuNDE1Mzg0Niw1My4xNjkyMzA3IEMzNy40MTUzODQ2LDU1LjMzNTM4NDYgMzUuNjQzMDc2OSw1Ny4xMDc2OTIyIDMzLjQ3NjkyMyw1Ny4xMDc2OTIyIEwzLjkzODQ2MTUsNTcuMTA3NjkyMiBDMS43NzIzMDc2Miw1Ny4xMDc2OTIyIDAsNTUuMzM1Mzg0NSAwLDUzLjE2OTIzMDcgQzAsMjMuODI3NjkyMiAyMy44Mjc2OTIzLDAgNTMuMTY5MjMwNywwIEM4Mi41MTA3NjkyLDAgMTA2LjMzODQ2MSwyMy44Mjc2OTIyIDEwNi4zMzg0NjEsNTMuMTY5MjMwNyBDMTA2LjMzODQ2MSw1NS4zMzUzODQ2IDEwNC41NjYxNTQsNTcuMTA3NjkyMiAxMDIuNCw1Ny4xMDc2OTIyIFoiIGlkPSLot6/lvoQiIGZpbGw9IiMzMzM2M0EiPjwvcGF0aD4KICAgICAgICAgICAgPHBhdGggZD0iTTc2LjUwNDYxNTQsNDkuMjMwNzY5MyBMOTguMzYzMDc2OSw0OS4yMzA3NjkzIEM5Ni4yOTUzODQ2LDI2LjA5MjMwNzYgNzYuOCw3Ljg3NjkyMyA1My4xNjkyMzA3LDcuODc2OTIzIEMyOS41Mzg0NjE1LDcuODc2OTIzIDEwLjA0MzA3NjksMjYuMDkyMzA3NiA4LjA3Mzg0NjEyLDQ5LjIzMDc2OTMgTDI5LjkzMjMwNzYsNDkuMjMwNzY5MyBDMzEuNzA0NjE1NCwzOC4xMDQ2MTU0IDQxLjQ1MjMwNzYsMjkuNTM4NDYxNSA1My4xNjkyMzA3LDI5LjUzODQ2MTUgQzY0Ljg4NjE1MzksMjkuNTM4NDYxNSA3NC42MzM4NDYxLDM4LjEwNDYxNTQgNzYuNTA0NjE1NCw0OS4yMzA3NjkzIEw3Ni41MDQ2MTU0LDQ5LjIzMDc2OTMgWiIgaWQ9Iui3r+W+hCIgZmlsbD0iI0Q2MDkwOSI+PC9wYXRoPgogICAgICAgICAgICA8cGF0aCBkPSJNNTMuMTY5MjMwNyw3Ni44IEM0MC4xNzIzMDc2LDc2LjggMjkuNTM4NDYxNSw2Ni4xNjYxNTM5IDI5LjUzODQ2MTUsNTMuMTY5MjMwNyBDMjkuNTM4NDYxNSw0MC4xNzIzMDc2IDQwLjE3MjMwNzYsMjkuNTM4NDYxNSA1My4xNjkyMzA3LDI5LjUzODQ2MTUgQzY2LjE2NjE1MzksMjkuNTM4NDYxNSA3Ni44LDQwLjE3MjMwNzYgNzYuOCw1My4xNjkyMzA3IEM3Ni44LDY2LjE2NjE1MzkgNjYuMTY2MTUzOSw3Ni44IDUzLjE2OTIzMDcsNzYuOCBaIiBpZD0i6Lev5b6EIiBmaWxsPSIjMzMzNjNBIj48L3BhdGg+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik01My4xNjkyMzA3LDM3LjQxNTM4NDYgQzQ0LjUwNDYxNTQsMzcuNDE1Mzg0NiAzNy40MTUzODQ2LDQ0LjUwNDYxNTQgMzcuNDE1Mzg0Niw1My4xNjkyMzA3IEMzNy40MTUzODQ2LDYxLjgzMzg0NjEgNDQuNTA0NjE1NCw2OC45MjMwNzY5IDUzLjE2OTIzMDcsNjguOTIzMDc2OSBDNjEuODMzODQ2MSw2OC45MjMwNzY5IDY4LjkyMzA3NjksNjEuODMzODQ2MSA2OC45MjMwNzY5LDUzLjE2OTIzMDcgQzY4LjkyMzA3NjksNDQuNTA0NjE1NCA2MS44MzM4NDYxLDM3LjQxNTM4NDYgNTMuMTY5MjMwNywzNy40MTUzODQ2IEw1My4xNjkyMzA3LDM3LjQxNTM4NDYgWiIgaWQ9Iui3r+W+hCIgZmlsbD0iI0ZGRkZGRiI+PC9wYXRoPgogICAgICAgICAgICA8cGF0aCBkPSJNNDMuMzIzMDc2OSw1My4xNjkyMzA3IEM0My4zMjMwNzY5LDU4LjYwNzExMTQgNDcuNzMxMzUwMSw2My4wMTUzODQ2IDUzLjE2OTIzMDcsNjMuMDE1Mzg0NiBDNTguNjA3MTExNCw2My4wMTUzODQ2IDYzLjAxNTM4NDYsNTguNjA3MTExNCA2My4wMTUzODQ2LDUzLjE2OTIzMDcgQzYzLjAxNTM4NDYsNDcuNzMxMzUwMSA1OC42MDcxMTE0LDQzLjMyMzA3NjkgNTMuMTY5MjMwNyw0My4zMjMwNzY5IEM0Ny43MzEzNTAxLDQzLjMyMzA3NjkgNDMuMzIzMDc2OSw0Ny43MzEzNTAxIDQzLjMyMzA3NjksNTMuMTY5MjMwNyBaIiBpZD0i6Lev5b6EIiBmaWxsPSIjMzMzNjNBIj48L3BhdGg+CiAgICAgICAgPC9nPgogICAgPC9nPgo8L3N2Zz4=
-// @version      2026.11.29.01
+// @version      2026.11.29.02
 // @description  DouyuEx-RL 纯净重构版：源头全链路无缝最高画质（彻底告别开播二次切流卡顿）/ 活跃榜贡献值原生极速注入 / 物理单例长连接多路复用 / 优雅阻断P2P上传 / 彻底去除弹窗广告 / 剥离历史冗余死重
 // @author       xayahcore
 // @match			*://*.douyu.com/0*
@@ -4333,6 +4333,9 @@ button.ui-btn--quiet {
 }
 #report__type {
     width: 90px;
+}
+#report__priority {
+    width: 46px;
 }
 #report__reason {
     width: 110px;
@@ -12593,11 +12596,26 @@ const LiveTool_Report_TYPES = [ [ "1", "垃圾广告营销" ], [ "2", "侮辱谩
 
 const LIVE_TOOL_REPORT_TYPE_OTHER = 128;
 
+let LIVE_TOOL_REPORT_MIN_INTERVAL = 1e3;
+
+const LIVE_TOOL_REPORT_QUEUE_MAX = 50;
+
 let isReportOn = false;
 
 let reportWordList = {};
 
 let reportDoneCids = {};
+
+let reportQueue = [];
+
+let reportTimer = 0;
+
+let reportLastSentAt = 0;
+
+let reportRuleCache = {
+    input: null,
+    list: []
+};
 
 function initPkg_LiveTool_Report() {
     LiveTool_Report_insertDom(), LiveTool_Report_insertFunc(), initPkg_Report_Set();
@@ -12627,6 +12645,7 @@ function LiveTool_Report_insertDom() {
             <div class="report__option">
                 <label>词：<input id="report__word" type="text" placeholder="re(正则)=期望匹配" title="普通词：弹幕包含即命中；re(正则)=期望匹配：用正则匹配弹幕，且首个匹配必须与「期望匹配」完全相等才算命中"/></label>
                 <label>类型：<select id='report__type'></select></label>
+                <label>优先级：<input id="report__priority" type="text" maxlength="3" placeholder="越大越先匹配" title="数字，越大越优先；同优先级按添加先后"/></label>
                 <label>理由：<input id="report__reason" type="text" maxlength="100" placeholder="可留空，填了按「其它」一并提交"/></label>
             </div>
         `,
@@ -12652,7 +12671,8 @@ function LiveTool_Report_insertFunc() {
     if (!switchEl || !titleEl || !panelEl || !selectEl) return ExGuard_warn("自动举报", "面板控件缺失，忽略本次绑定"), 
     void 0;
     switchEl.addEventListener("click", function() {
-        isReportOn = !!switchEl.checked, saveData_isReport();
+        if (isReportOn = !!switchEl.checked, !isReportOn) LiveTool_Report_clearQueue();
+        saveData_isReport();
     }), titleEl.addEventListener("click", function() {
         if ("block" !== panelEl.style.display && "flex" !== panelEl.style.display) panelEl.style.display = "flex", 
         LiveTool_hideDrawerPanelsExcept("report__panel"); else panelEl.style.display = "none";
@@ -12663,24 +12683,28 @@ function LiveTool_Report_insertFunc() {
         let wordEl = document.getElementById("report__word");
         let typeEl = document.getElementById("report__type");
         let reasonEl = document.getElementById("report__reason");
-        if (!wordEl || !typeEl || !reasonEl) return;
+        let priorityEl = document.getElementById("report__priority");
+        if (!wordEl || !typeEl || !reasonEl || !priorityEl) return;
         wordEl.value = word, selectOptionByValue("report__type", String(item.type || "1")), 
-        reasonEl.value = String(item.reason || "");
+        priorityEl.value = String(LiveTool_Report_number(item.priority)), reasonEl.value = String(item.reason || "");
     };
     let addEl = document.getElementById("report__add");
     if (addEl) addEl.addEventListener("click", function() {
         let wordEl = document.getElementById("report__word");
         let typeEl = document.getElementById("report__type");
         let reasonEl = document.getElementById("report__reason");
-        if (!wordEl || !typeEl || !reasonEl) return;
+        let priorityEl = document.getElementById("report__priority");
+        if (!wordEl || !typeEl || !reasonEl || !priorityEl) return;
         let word = wordEl.value;
         if ("" == word) return;
         let type = String(typeEl.value || "1");
         let reason = String(reasonEl.value || "");
+        let priority = LiveTool_Report_number(priorityEl.value);
         if (reportWordList.hasOwnProperty(word)) showMessage("【自动举报】规则「" + word + "」已存在，已更新", "info");
         reportWordList[word] = {
             type: type,
-            reason: reason
+            reason: reason,
+            priority: priority
         };
         let select = document.getElementById("report__select");
         if (select && !LiveTool_Report_hasOption(select, word)) select.options.add(new Option(word, ""));
@@ -12749,6 +12773,11 @@ function LiveTool_Report_gs() {
     return gs && "function" === typeof gs.send ? gs : null;
 }
 
+function LiveTool_Report_number(value) {
+    let num = parseInt(value, 10);
+    return isNaN(num) ? 0 : num;
+}
+
 function LiveTool_Report_send(cid, typeBits, reason, packetRid) {
     if (!cid) return ExGuard_warn("自动举报", "弹幕报文缺少 cid，本条跳过"), false;
     let gs = LiveTool_Report_gs();
@@ -12771,8 +12800,44 @@ function LiveTool_Report_send(cid, typeBits, reason, packetRid) {
     } catch (e) {
         return ExGuard_warn("自动举报", "举报报文发送失败：" + (e && e.message || e)), false;
     }
-    return console.log("[DouyuEx][自动举报] 已提交：cid=" + cid + " 类型=" + bits + " 理由=" + (text || "（空）")), 
+    return reportLastSentAt = Date.now(), console.log("[DouyuEx][自动举报] 已提交：cid=" + cid + " 类型=" + bits + " 理由=" + (text || "（空）")), 
     true;
+}
+
+function LiveTool_Report_submit(item, packetRid) {
+    let wait = reportLastSentAt + LIVE_TOOL_REPORT_MIN_INTERVAL - Date.now();
+    if (wait <= 0 && 0 == reportQueue.length) {
+        if (!LiveTool_Report_send(item.cid, item.type, item.reason, packetRid)) return false;
+        return LiveTool_Report_markDone(item.cid), true;
+    }
+    if (reportQueue.length >= LIVE_TOOL_REPORT_QUEUE_MAX) return ExGuard_warn("自动举报", "排队已满（" + LIVE_TOOL_REPORT_QUEUE_MAX + " 条），cid=" + item.cid + " 本条丢弃"), 
+    false;
+    if (LiveTool_Report_markDone(item.cid), reportQueue.push({
+        cid: item.cid,
+        type: item.type,
+        reason: item.reason,
+        packetRid: packetRid
+    }), 0 == reportTimer) {
+        let delay = wait > 0 ? wait : LIVE_TOOL_REPORT_MIN_INTERVAL;
+        reportTimer = setTimeout(LiveTool_Report_drain, delay);
+    }
+    return true;
+}
+
+function LiveTool_Report_clearQueue() {
+    if (reportQueue = [], 0 != reportTimer) clearTimeout(reportTimer), reportTimer = 0;
+}
+
+function LiveTool_Report_drain() {
+    if (reportTimer = 0, !isReportOn || 0 == reportQueue.length) return reportQueue = [], 
+    void 0;
+    let next = reportQueue.shift();
+    if (!LiveTool_Report_send(next.cid, next.type, next.reason, next.packetRid)) return reportQueue = [], 
+    void 0;
+    if (reportQueue.length > 0) {
+        let wait = reportLastSentAt + LIVE_TOOL_REPORT_MIN_INTERVAL - Date.now();
+        reportTimer = setTimeout(LiveTool_Report_drain, wait > 0 ? wait : LIVE_TOOL_REPORT_MIN_INTERVAL);
+    }
 }
 
 function LiveTool_Report_markDone(cid) {
@@ -12791,14 +12856,37 @@ async function initPkg_LiveTool_Report_Handle(text) {
     let txt = getStrMiddle(text, "txt@=", "/");
     if (false === txt) return;
     let packetRid = getStrMiddle(text, "rid@=", "/");
-    for (var key in reportWordList) {
-        if ("" == key) continue;
-        if (true != LiveTool_keywordRuleHit(key, txt)) continue;
-        let item = reportWordList[key] || {};
-        let ok = LiveTool_Report_send(cid, item.type, item.reason, packetRid);
-        if (ok) LiveTool_Report_markDone(cid);
+    let rules = LiveTool_Report_sortedRules();
+    for (let i = 0; i < rules.length; i++) {
+        if (true != LiveTool_keywordRuleHit(rules[i].key, txt)) continue;
+        LiveTool_Report_submit({
+            cid: cid,
+            type: rules[i].type,
+            reason: rules[i].reason
+        }, packetRid);
         break;
     }
+}
+
+function LiveTool_Report_sortedRules() {
+    let stamp = JSON.stringify(reportWordList);
+    if (reportRuleCache.input === stamp) return reportRuleCache.list;
+    let list = [];
+    for (var key in reportWordList) {
+        if ("" == key || !reportWordList.hasOwnProperty(key)) continue;
+        let item = reportWordList[key] || {};
+        list.push({
+            key: key,
+            type: item.type,
+            reason: item.reason,
+            priority: LiveTool_Report_number(item.priority),
+            order: list.length
+        });
+    }
+    return list.sort(function(a, b) {
+        if (a.priority != b.priority) return b.priority - a.priority;
+        return a.order - b.order;
+    }), reportRuleCache.input = stamp, reportRuleCache.list = list, list;
 }
 
 var treasureNum = 0;
@@ -19312,7 +19400,7 @@ function TitleTime_boot() {
     true;
 }
 
-var curVersion = "undefined" !== typeof GM_info && GM_info.script && GM_info.script.version ? GM_info.script.version : "2026.11.29.01";
+var curVersion = "undefined" !== typeof GM_info && GM_info.script && GM_info.script.version ? GM_info.script.version : "2026.11.29.02";
 
 var isNeedUpdate = false;
 
@@ -19627,6 +19715,11 @@ function formatUpdateLogItem(text) {
 const EX_UPDATE_LOG_SECTIONS = [ "新增功能", "改进与修复", "其它" ];
 
 const EX_UPDATE_LOG = {
+    "2026.11.29.02": {
+        "新增功能": [ "【自动举报·优先级】规则新增「优先级」字段（数字，越大越先匹配）：一条弹幕同时命中多条规则时只按优先级最高的那条举报，同优先级按添加先后；旧规则没有该字段时按 0 处理，行为与之前一致。" ],
+        "改进与修复": [ "【自动举报·限速】相邻两条举报最小间隔 1000 毫秒：间隔内命中的弹幕先入队、到点再发，排队上限 50 条（满了丢弃并告警），不会无限堆内存；关掉开关会立刻清空排队中的举报，已排队的不会漏发。" ],
+        "其它": [ "【测试】自动举报回归补两条：规则优先级（降序 / 同优先级按添加先后 / 缺省 0）与最小发送间隔（第二条排队、到点放出、排队中同 cid 不重复入队），npm test 保持全绿。", "【构建】DouyuEx_RL.user.js 与 dist 产物随版本同步重建。" ]
+    },
     "2026.11.29.01": {
         "新增功能": [ "【直播间工具·自动举报】新增「自动举报」抽屉：按关键词规则（普通词包含即命中 / re(正则)=期望匹配，与关键词回复、关键词禁言同一套语法）自动举报命中弹幕，可指定举报类型（垃圾广告营销 / 侮辱谩骂 / 违法反动 / 淫秽色情 / 嘲讽·不友善 / 网络暴力）与可选理由文字，按房间开关并记忆规则。" ],
         "改进与修复": [ '【自动举报·通道】举报报文走页面自己已登录的那条弹幕长连接（socketProxy.socket.GS），形状与斗鱼举报面板 reportHandle 完全一致：{type:chatmsgrep, rept:0, subt:类型位掩码, otres:理由, chatmsgid:弹幕cid, rid:报文房间号, suid:"", pid:""}。匿名长连接发 chatmsgrep 会被服务端直接拒绝，所以不做自建连接；同一条弹幕按 cid 只提交一次，提交过的 id 不再重复发。', "【自动举报·兜底】面板控件缺失、举报通道未就绪、弹幕报文缺 cid 都只记一条有上限的告警并跳过本条，不抛错、不拖累同一条弹幕派发链上的禁言 / 回复 / 回执等其它处理器。" ],

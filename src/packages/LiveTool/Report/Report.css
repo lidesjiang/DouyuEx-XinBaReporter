@@ -19,6 +19,9 @@
 #report__type {
     width: 90px;
 }
+#report__priority {
+    width: 46px;
+}
 #report__reason {
     width: 110px;
 }

@@ -15,6 +15,11 @@
  * 类型位掩码来自举报面板 types=[0,1,2,4,8,16,32,128]：
  *   1 垃圾广告营销 / 2 侮辱谩骂 / 4 违法反动 / 8 淫秽色情 / 16 嘲讽·不友善 / 32 网络暴力；
  *   128 = 「其它」位，面板在填了理由文字时把它并进 subt，这里保持同一行为。
+ *
+ * 限速与优先级：
+ *   多条命中不会连着往外喷 —— 相邻两条举报至少间隔 LIVE_TOOL_REPORT_MIN_INTERVAL，
+ *   间隔内命中的先入队，到点再发（队列有上限，满了就丢并告警，不会无限堆内存）。
+ *   规则按 priority 从大到小匹配，priority 相同按添加先后（旧规则没写 priority 视作 0）。
  */
 
 const LiveTool_Report_TYPES = [
@@ -28,11 +33,22 @@ const LiveTool_Report_TYPES = [
 
 const LIVE_TOOL_REPORT_TYPE_OTHER = 128;
 
+/* 相邻两条举报的最小间隔（毫秒）。 ponytail: 先按 1 秒；被风控收紧就调这个常量。 */
+let LIVE_TOOL_REPORT_MIN_INTERVAL = 1000;
+/* 排队上限：连发命中时不会无限堆内存，超出的直接丢弃并告警。 ponytail: 50 条够用，真不够再调。 */
+const LIVE_TOOL_REPORT_QUEUE_MAX = 50;
+
 let isReportOn = false;
-/* 规则：{ 关键词: { type: "位掩码字符串", reason: "理由文字（可空）" } } */
+/* 规则：{ 关键词: { type: "位掩码字符串", reason: "理由文字（可空）", priority: 数字 } } */
 let reportWordList = {};
 /* 已经提交过的弹幕 id：同一条弹幕只举报一次（重复提交对服务端无意义，也容易触发风控） */
 let reportDoneCids = {};
+/* 限速队列：间隔内命中的弹幕排在这里，由 reportTimer 逐条放出 */
+let reportQueue = [];
+let reportTimer = 0;
+let reportLastSentAt = 0;
+/* 规则排序缓存：input 是规则表的 JSON 快照，规则一变（增删改 / 换房重载）就失效 */
+let reportRuleCache = { input: null, list: [] };
 
 function initPkg_LiveTool_Report() {
     LiveTool_Report_insertDom();
@@ -64,6 +80,7 @@ function LiveTool_Report_insertDom() {
             <div class="report__option">
                 <label>词：<input id="report__word" type="text" placeholder="re(正则)=期望匹配" title="普通词：弹幕包含即命中；re(正则)=期望匹配：用正则匹配弹幕，且首个匹配必须与「期望匹配」完全相等才算命中"/></label>
                 <label>类型：<select id='report__type'></select></label>
+                <label>优先级：<input id="report__priority" type="text" maxlength="3" placeholder="越大越先匹配" title="数字，越大越优先；同优先级按添加先后"/></label>
                 <label>理由：<input id="report__reason" type="text" maxlength="100" placeholder="可留空，填了按「其它」一并提交"/></label>
             </div>
         `,
@@ -102,6 +119,7 @@ function LiveTool_Report_insertFunc() {
 
     switchEl.addEventListener("click", function () {
         isReportOn = !!switchEl.checked;
+        if (!isReportOn) LiveTool_Report_clearQueue();
         saveData_isReport();
     });
 
@@ -123,11 +141,13 @@ function LiveTool_Report_insertFunc() {
         let wordEl = document.getElementById("report__word");
         let typeEl = document.getElementById("report__type");
         let reasonEl = document.getElementById("report__reason");
-        if (!wordEl || !typeEl || !reasonEl) {
+        let priorityEl = document.getElementById("report__priority");
+        if (!wordEl || !typeEl || !reasonEl || !priorityEl) {
             return;
         }
         wordEl.value = word;
         selectOptionByValue("report__type", String(item.type || "1"));
+        priorityEl.value = String(LiveTool_Report_number(item.priority));
         reasonEl.value = String(item.reason || "");
     };
 
@@ -137,7 +157,8 @@ function LiveTool_Report_insertFunc() {
             let wordEl = document.getElementById("report__word");
             let typeEl = document.getElementById("report__type");
             let reasonEl = document.getElementById("report__reason");
-            if (!wordEl || !typeEl || !reasonEl) {
+            let priorityEl = document.getElementById("report__priority");
+            if (!wordEl || !typeEl || !reasonEl || !priorityEl) {
                 return;
             }
             let word = wordEl.value;
@@ -146,10 +167,11 @@ function LiveTool_Report_insertFunc() {
             }
             let type = String(typeEl.value || "1");
             let reason = String(reasonEl.value || "");
+            let priority = LiveTool_Report_number(priorityEl.value);
             if (reportWordList.hasOwnProperty(word)) {
                 showMessage("【自动举报】规则「" + word + "」已存在，已更新", "info");
             }
-            reportWordList[word] = { type: type, reason: reason };
+            reportWordList[word] = { type: type, reason: reason, priority: priority };
             let select = document.getElementById("report__select");
             if (select && !LiveTool_Report_hasOption(select, word)) {
                 select.options.add(new Option(word, ""));
@@ -240,8 +262,14 @@ function LiveTool_Report_gs() {
     return gs && typeof gs.send === "function" ? gs : null;
 }
 
+/** 把面板里填的优先级转成数字：空/非数字一律按 0（=最低，也就是旧规则的行为）。 */
+function LiveTool_Report_number(value) {
+    let num = parseInt(value, 10);
+    return isNaN(num) ? 0 : num;
+}
+
 /**
- * 提交一条举报。返回 false = 没交出去（连接没就绪 / 报文异常），原因只写日志，不打扰用户。
+ * 真的把报文发出去。返回 false = 没交出去（连接没就绪 / 报文异常），原因只写日志，不打扰用户。
  * packetRid 用报文自己的 rid（页面全局 rid 在靓号房间可能与真实房间号不同）。
  */
 function LiveTool_Report_send(cid, typeBits, reason, packetRid) {
@@ -272,8 +300,65 @@ function LiveTool_Report_send(cid, typeBits, reason, packetRid) {
         ExGuard_warn("自动举报", "举报报文发送失败：" + ((e && e.message) || e));
         return false;
     }
+    reportLastSentAt = Date.now();
     console.log("[DouyuEx][自动举报] 已提交：cid=" + cid + " 类型=" + bits + " 理由=" + (text || "（空）"));
     return true;
+}
+
+/**
+ * 限速入口：距上一条不到最小间隔就先排队，到点自动放出。
+ * 受理即记入 reportDoneCids —— 排队中的 cid 再收到一次会被入口直接挡掉，不会重复入队。
+ */
+function LiveTool_Report_submit(item, packetRid) {
+    let wait = reportLastSentAt + LIVE_TOOL_REPORT_MIN_INTERVAL - Date.now();
+    if (wait <= 0 && reportQueue.length == 0) {
+        /* 发失败（通道没就绪）不记 done：同一条弹幕后续再到达时还能重试 */
+        if (!LiveTool_Report_send(item.cid, item.type, item.reason, packetRid)) {
+            return false;
+        }
+        LiveTool_Report_markDone(item.cid);
+        return true;
+    }
+    if (reportQueue.length >= LIVE_TOOL_REPORT_QUEUE_MAX) {
+        ExGuard_warn("自动举报", "排队已满（" + LIVE_TOOL_REPORT_QUEUE_MAX + " 条），cid=" + item.cid + " 本条丢弃");
+        return false;
+    }
+    /* 入队即记 done —— 排队中的 cid 再次到达会被入口挡掉，不会重复占队位 */
+    LiveTool_Report_markDone(item.cid);
+    reportQueue.push({ cid: item.cid, type: item.type, reason: item.reason, packetRid: packetRid });
+    if (reportTimer == 0) {
+        let delay = wait > 0 ? wait : LIVE_TOOL_REPORT_MIN_INTERVAL;
+        reportTimer = setTimeout(LiveTool_Report_drain, delay);
+    }
+    return true;
+}
+
+/** 关开关时清空排队中的举报并停表：开关关了就不该再有报文从队列里漏出去。 */
+function LiveTool_Report_clearQueue() {
+    reportQueue = [];
+    if (reportTimer != 0) {
+        clearTimeout(reportTimer);
+        reportTimer = 0;
+    }
+}
+
+/** 队列放出一条后按间隔继续排下一条；队列空了就停表，避免空转。 */
+function LiveTool_Report_drain() {
+    reportTimer = 0;
+    if (!isReportOn || reportQueue.length == 0) {
+        reportQueue = [];
+        return;
+    }
+    let next = reportQueue.shift();
+    /* 排队期间被关掉开关 / 换房 / 通道断了：剩下的直接清空，不再往外发 */
+    if (!LiveTool_Report_send(next.cid, next.type, next.reason, next.packetRid)) {
+        reportQueue = [];
+        return;
+    }
+    if (reportQueue.length > 0) {
+        let wait = reportLastSentAt + LIVE_TOOL_REPORT_MIN_INTERVAL - Date.now();
+        reportTimer = setTimeout(LiveTool_Report_drain, wait > 0 ? wait : LIVE_TOOL_REPORT_MIN_INTERVAL);
+    }
 }
 
 /** 记住已提交的 cid：只用于同一房间内的去重。 ponytail: 上限 500 条直接清空，按量级够用；攒到内存问题再换 LRU。 */
@@ -303,18 +388,46 @@ async function initPkg_LiveTool_Report_Handle(text) {
         return;
     }
     let packetRid = getStrMiddle(text, "rid@=", "/");
-    for (let key in reportWordList) {
-        if (key == "") {
+    /* 规则按优先级从大到小挑：命中第一条最高优先级的就停（同优先级按添加先后）。
+       排序结果按规则表缓存，规则增删时才重算，不必每条弹幕都排一次。 */
+    let rules = LiveTool_Report_sortedRules();
+    for (let i = 0; i < rules.length; i++) {
+        if (LiveTool_keywordRuleHit(rules[i].key, txt) != true) {
             continue;
         }
-        if (LiveTool_keywordRuleHit(key, txt) != true) {
+        LiveTool_Report_submit(
+            { cid: cid, type: rules[i].type, reason: rules[i].reason },
+            packetRid
+        );
+        break;
+    }
+}
+
+/** 规则表按优先级降序排好后的数组（同优先级保持添加先后）。 */
+function LiveTool_Report_sortedRules() {
+    let stamp = JSON.stringify(reportWordList);
+    if (reportRuleCache.input === stamp) {
+        return reportRuleCache.list;
+    }
+    let list = [];
+    for (let key in reportWordList) {
+        if (key == "" || !reportWordList.hasOwnProperty(key)) {
             continue;
         }
         let item = reportWordList[key] || {};
-        let ok = LiveTool_Report_send(cid, item.type, item.reason, packetRid);
-        if (ok) {
-            LiveTool_Report_markDone(cid);
-        }
-        break;
+        list.push({
+            key: key,
+            type: item.type,
+            reason: item.reason,
+            priority: LiveTool_Report_number(item.priority),
+            order: list.length
+        });
     }
+    list.sort(function (a, b) {
+        if (a.priority != b.priority) return b.priority - a.priority;
+        return a.order - b.order;
+    });
+    reportRuleCache.input = stamp;
+    reportRuleCache.list = list;
+    return list;
 }
