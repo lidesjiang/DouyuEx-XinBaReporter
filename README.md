@@ -16,6 +16,26 @@
 - **Greasy Fork 官方安装**：👉 [点击前往安装（支持油猴自动更新）](https://greasyfork.org/zh-CN/scripts/595575-douyuex-rl-%E6%96%97%E9%B1%BC%E7%9B%B4%E6%92%AD%E9%97%B4%E5%A2%9E%E5%BC%BA%E6%8F%92%E4%BB%B6-reborn-lite)
 - **GitHub 源码仓库**：👉 [xayahcore/DouyuEx-RL](https://github.com/xayahcore/DouyuEx-RL)
 - **版本检查**：并发探测 Greasy Fork、ScriptCat、GitHub 与 jsDelivr 的版本源，取最大值，避免单一源缓存导致漏检。
+- **一键本地安装**：双击仓库根目录的 `local-install.cmd`（详见下方）。
+
+---
+
+### 🖱 一键本地安装（真机验收）
+
+不想手动起服务、手敲 `127.0.0.1:端口` 的话，直接双击仓库根目录的 **`local-install.cmd`**：
+
+1. 它会在本机起一个临时静态服务，只托管 `DouyuEx_RL.user.js` 一个文件；
+2. 用系统默认浏览器自动打开安装页；
+3. 篡改猴点「安装/更新」后，**10 秒自动关服务退出**，不留后台进程。
+
+地址由系统分配空闲端口，不会撞端口；托管副本不注入 `@updateURL` / `@downloadURL`，装上去的是纯本地包。
+
+```bat
+rem 命令行用法（会自动弹浏览器），--no-open 只起服务
+node tools/local-install.js --no-open
+```
+
+产物不存在时脚本会直接报错并提示先跑 `npm run build`。
 
 ---
 
