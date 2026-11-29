@@ -55,10 +55,69 @@ let reportLastSentAt = 0;
 /* 规则排序缓存：input 是规则表的 JSON 快照，规则一变（增删改 / 换房重载）就失效 */
 let reportRuleCache = { input: null, list: [] };
 
+
+/* 举报成功弹窗（页面 .UserCardReportResult）与我们的报文是同一个来源：
+   斗鱼在 chatmsgrep 这条通道上挂着 BarrageRecordServices.onReportRes
+   （subscribe("chatmsgrep") → dispatch({reportRes, resVisible:true})），
+   所以手动举报和这里的自动举报，提交后页面都会弹那个居中的大弹窗。
+   不去摘页面自己的订阅（摘了它自己的举报面板也会失灵），只把渲染出来的弹窗整块收掉，
+   换成与自动签到一致的通知 —— showMessage 走的就是 NoticeJs 的 bottomLeft（左下角）。 */
+const LIVE_TOOL_REPORT_RESULT_SELECTOR = ".UserCardReportResult";
+let reportResultObserver = null;
+
+function LiveTool_Report_watchResult() {
+    if (reportResultObserver || typeof MutationObserver !== "function") return;
+    reportResultObserver = new MutationObserver(function (mutations) {
+        for (let i = 0; i < mutations.length; i++) {
+            let added = mutations[i].addedNodes;
+            for (let j = 0; j < added.length; j++) {
+                if (LiveTool_Report_suppressResult(added[j])) return;
+            }
+        }
+    });
+    reportResultObserver.observe(document.body, { childList: true, subtree: true });
+}
+
+/**
+ * 命中「举报成功」弹窗就把整个 portal 藏掉（遮罩与弹窗并排放在同一个容器里），
+ * 再补一条左下角通知。返回 true 表示这次真的处理了一个新弹窗。
+ *
+ * 只隐藏、不删 Node —— 这层 markup 是页面 React 渲染的，节点被外部摘掉后
+ * 它下次卸载时会在自己的 removeChild 上抛 NotFoundError（举报面板会跟着失灵）。
+ * 用 data 标记记住处理过谁，同一次渲染的后续记录就不会重复补通知。
+ */
+function LiveTool_Report_suppressResult(node) {
+    if (!node || node.nodeType != 1) return false;
+    let hit = null;
+    if (node.matches && node.matches(LIVE_TOOL_REPORT_RESULT_SELECTOR)) {
+        hit = node;
+    } else if (node.querySelector) {
+        hit = node.querySelector(LIVE_TOOL_REPORT_RESULT_SELECTOR);
+    }
+    if (!hit) return false;
+    let wrap = hit.closest ? hit.closest(".dy-Modal-wrap") : null;
+    let portal = wrap && wrap.parentNode ? wrap.parentNode : null;
+    let target = portal && portal.nodeType == 1 ? portal : (wrap || hit);
+    if (target.getAttribute && target.getAttribute("data-douyuex-suppressed")) {
+        return false;
+    }
+    if (target.setAttribute) target.setAttribute("data-douyuex-suppressed", "1");
+    if (target.style) target.style.setProperty("display", "none", "important");
+    let msgEl = hit.querySelector(LIVE_TOOL_REPORT_RESULT_SELECTOR + "-msg");
+    let text = msgEl && msgEl.textContent ? msgEl.textContent.trim() : "举报成功";
+    if (typeof showMessage === "function") {
+        showMessage("【自动举报】" + text, "success");
+    } else {
+        ExGuard_warn("自动举报", "showMessage 不可用，本次成功提示被吞：" + text);
+    }
+    return true;
+}
+
 function initPkg_LiveTool_Report() {
     LiveTool_Report_insertDom();
     LiveTool_Report_insertFunc();
     initPkg_Report_Set();
+    LiveTool_Report_watchResult();
 }
 
 function LiveTool_Report_insertDom() {

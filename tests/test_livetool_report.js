@@ -65,7 +65,7 @@ function makeSandbox(opts) {
     const quietConsole = { log: function () {}, warn: function () {}, error: function () {} };
     const factory = new Function(
         "window", "document", "localStorage", "console",
-        "ExGuard_warn", "showMessage", "rid", "my_uid", "exPageWindow", "ExUI",
+        "ExGuard_warn", "showMessage", "rid", "my_uid", "exPageWindow", "ExUI", "MutationObserver",
         GET_STR_MIDDLE_SRC + "\n" + LIVETOOL_SRC + "\n" + REPORT_SRC + `
         return {
             handle: initPkg_LiveTool_Report_Handle,
@@ -79,7 +79,9 @@ function makeSandbox(opts) {
             getMinInterval: function () { return LIVE_TOOL_REPORT_MIN_INTERVAL; },
             intervalOf: LiveTool_Report_interval,
             getQueue: function () { return reportQueue; },
-            getLastSentAt: function () { return reportLastSentAt; }
+            getLastSentAt: function () { return reportLastSentAt; },
+            watchResult: LiveTool_Report_watchResult,
+            suppress: LiveTool_Report_suppressResult
         };
         `
     );
@@ -93,7 +95,8 @@ function makeSandbox(opts) {
         opts.rid || "9999",
         opts.myUid || "546932591",
         function () { return pageWin; },
-        ExUIStub
+        ExUIStub,
+        win.MutationObserver
     );
 
     /* 老用例默认不限速（间隔 0），限速行为由 ⑦ 单独用 minInterval 打开 */
@@ -382,6 +385,52 @@ async function testMultiTypeBits() {
     dom.window.close();
 }
 
+/* ⑨ 举报成功弹窗：页面那块居中大弹窗必须被摘掉，改成左下角通知；别的弹窗不许误伤 */
+async function testReportResultDialog() {
+    console.log("=== ⑨ 举报成功弹窗换成左下角通知 ===");
+    const { dom, win, api, messages } = makeSandbox();
+    api.watchResult();
+
+    const portal = win.document.createElement("div");
+    portal.innerHTML =
+        '<div class="dy-Modal-mask"></div>' +
+        '<div class="dy-Modal-wrap"><div class="dy-Modal"><div class="dy-Modal-body">' +
+        '<div class="UserCardReportResult"><p class="UserCardReportResult-msg">您已成功举报！</p></div>' +
+        "</div></div></div>";
+    win.document.body.appendChild(portal);
+    await waitTick();
+    await waitTick();
+
+    const portalEl = win.document.querySelector(".dy-Modal-wrap").parentNode;
+    assert.strictEqual(portalEl.getAttribute("data-douyuex-suppressed"), "1",
+        "成功弹窗的容器必须被标成已处理，否则它会一直挡在页面中间等人点确定");
+    assert.strictEqual(portalEl.style.display, "none",
+        "成功弹窗（连遮罩一起）必须藏起来 —— 只隐藏不删节点，页面的 React 卸载才不会报错");
+    assert.strictEqual(messages.length, 1,
+        "必须补且只补一条通知，实际 " + JSON.stringify(messages));
+    assert.ok(messages[0].indexOf("成功举报") !== -1,
+        "通知内容必须是举报结果，实际 " + messages[0]);
+
+    /* 同一次渲染又来一条 mutation 记录（React 分批提交很常见）：不许再补第二条通知 */
+    assert.strictEqual(api.suppress(win.document.querySelector(".UserCardReportResult")), false,
+        "已处理过的弹窗再次出现不许重复处理");
+    assert.strictEqual(messages.length, 1, "已处理过的弹窗不许重复补通知");
+
+    /* 不相干的弹窗（没有成功结果块）不许被摘 */
+    const other = win.document.createElement("div");
+    other.className = "dy-Modal-wrap";
+    other.innerHTML = '<div class="dy-Modal-body"><p>普通提示</p></div>';
+    win.document.body.appendChild(other);
+    await waitTick();
+    assert.strictEqual(win.document.querySelectorAll(".dy-Modal-wrap").length, 2,
+        "非举报结果的弹窗必须原样保留");
+    assert.strictEqual(other.style.display, "", "不相干的弹窗不许被藏起来");
+    assert.strictEqual(messages.length, 1, "没命中时不许补通知");
+
+    console.log("✓ ⑨ 通过: 成功弹窗连遮罩一起隐藏、其它弹窗不受影响、通知只发一条");
+    dom.window.close();
+}
+
 function waitInterval(api, ms) {
     return new Promise(function (resolve) {
         setTimeout(resolve, ms === undefined ? LIVE_TEST_INTERVAL_WAIT : ms);
@@ -398,6 +447,7 @@ const LIVE_TEST_INTERVAL_WAIT = 120;
     await testPriority();
     await testMinInterval();
     await testMultiTypeBits();
+    await testReportResultDialog();
     console.log("=== 自动举报回归 100% 通过 ===");
 })().catch(function (e) {
     console.error("测试失败:", e && e.stack ? e.stack : e);
