@@ -1,0 +1,24 @@
+.report__panel {
+    width: 100%;
+    display: none;
+    margin-top: 4px;
+}
+#report__title {
+    cursor: pointer;
+    user-select: none;
+}
+#report__select {
+    width: 110px;
+}
+.report__option {
+    margin-top: 5px;
+}
+#report__word {
+    width: 70px;
+}
+#report__type {
+    width: 90px;
+}
+#report__reason {
+    width: 110px;
+}

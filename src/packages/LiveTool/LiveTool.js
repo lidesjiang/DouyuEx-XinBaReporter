@@ -27,7 +27,8 @@ const LiveTool_DRAWER_PAIRS = [
 	["mute", "mute__panel"],
 	["gift", "gift__panel"],
 	["reply", "reply__panel"],
-	["vote", "vote__panel"]
+	["vote", "vote__panel"],
+	["report", "report__panel"]
 ];
 
 /**
@@ -87,7 +88,8 @@ function initPkg_LiveTool_Module() {
 		["Treasure", initPkg_LiveTool_Treasure],
 		["BarrageSpeed", initPkg_LiveTool_BarrageSpeed],
 		["RankList", initPkg_LiveTool_RankList],
-		["BarrageSendCheck", initPkg_LiveTool_BarrageSendCheck]
+		["BarrageSendCheck", initPkg_LiveTool_BarrageSendCheck],
+		["Report", initPkg_LiveTool_Report]
 	];
 	for (let i = 0; i < modules.length; i++) {
 		LiveTool_tryInit(modules[i][0], modules[i][1]);
@@ -170,7 +172,8 @@ function LiveTool_barrageHandlers() {
 		["投票", initPkg_LiveTool_Vote_Handle],
 		["弹幕时速", initPkg_LiveTool_BarrageSpeed_Handle],
 		["排行榜", initPkg_LiveTool_RankList_Handle],
-		["弹幕回执", initPkg_LiveTool_BarrageSendCheck_Handle]
+		["弹幕回执", initPkg_LiveTool_BarrageSendCheck_Handle],
+		["自动举报", initPkg_LiveTool_Report_Handle]
 	];
 }
 

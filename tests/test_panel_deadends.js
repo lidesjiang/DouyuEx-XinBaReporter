@@ -10,7 +10,8 @@ try {
 }
 
 const ROOT = path.join(__dirname, "..");
-const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+/* 读取时统一成 LF：仓库工作区可能是 CRLF，断言里的源码片段以 LF 拼写 */
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
 const EXUI_SRC = read("src/packages/ExUI/ExUI.js");
 
 const COMMON_SRC = read("src/common.js");

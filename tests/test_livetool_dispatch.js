@@ -70,7 +70,8 @@ const STUB_NAMES = [
     "initPkg_LiveTool_Vote_Handle",
     "initPkg_LiveTool_BarrageSpeed_Handle",
     "initPkg_LiveTool_RankList_Handle",
-    "initPkg_LiveTool_BarrageSendCheck_Handle"
+    "initPkg_LiveTool_BarrageSendCheck_Handle",
+    "initPkg_LiveTool_Report_Handle"
 ];
 const STUBS = STUB_NAMES.map(function (name) {
     return "function " + name + "(ret) { ExTest_calls.push(" + JSON.stringify(name) + "); }";

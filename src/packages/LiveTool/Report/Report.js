@@ -1,0 +1,320 @@
+/**
+ * 自动举报直播间弹幕（LiveTool 抽屉）。
+ *
+ * 链路（已实测取证，房间 9990337 / 475252）：
+ *   插件自己的 Ex_WebSocket_UnLogin 收到 chatmsg → 本包处理器按关键词规则挑中；
+ *   提交走页面已登录的那条 GS 长连接：socketProxy.socket.GS.send(...)，
+ *   报文形状与斗鱼举报面板 reportHandle 完全一致（third_518193b.js：
+ *   {type:"chatmsgrep", rept:0, subt:<类型位掩码>, otres:<理由文字>,
+ *    chatmsgid:<弹幕 cid>, rid:<房间号>, suid:<rel||"">, pid:<pid||"">}）。
+ *
+ * chatmsg 报文里没有 rel / pid，面板本身就允许空串（rel||""、pid||""），这里同样留空。
+ * 服务端受理结果只回 {type:"chatmsgrep", state:"1"}，面板不弹任何提示，
+ * 所以这里也不假装有回执 —— 只在控制台留一条可核对的记录。
+ *
+ * 类型位掩码来自举报面板 types=[0,1,2,4,8,16,32,128]：
+ *   1 垃圾广告营销 / 2 侮辱谩骂 / 4 违法反动 / 8 淫秽色情 / 16 嘲讽·不友善 / 32 网络暴力；
+ *   128 = 「其它」位，面板在填了理由文字时把它并进 subt，这里保持同一行为。
+ */
+
+const LiveTool_Report_TYPES = [
+    ["1", "垃圾广告营销"],
+    ["2", "侮辱谩骂"],
+    ["4", "违法反动"],
+    ["8", "淫秽色情"],
+    ["16", "嘲讽/不友善"],
+    ["32", "网络暴力"]
+];
+
+const LIVE_TOOL_REPORT_TYPE_OTHER = 128;
+
+let isReportOn = false;
+/* 规则：{ 关键词: { type: "位掩码字符串", reason: "理由文字（可空）" } } */
+let reportWordList = {};
+/* 已经提交过的弹幕 id：同一条弹幕只举报一次（重复提交对服务端无意义，也容易触发风控） */
+let reportDoneCids = {};
+
+function initPkg_LiveTool_Report() {
+    LiveTool_Report_insertDom();
+    LiveTool_Report_insertFunc();
+    initPkg_Report_Set();
+}
+
+function LiveTool_Report_insertDom() {
+    let cellTitle = ExUI.stack({
+        html: `
+            <span id='report__title'>自动举报</span>
+            <span class='ui-cell__desc'>命中关键词的弹幕自动举报</span>
+        `,
+        cls: "ui-cell__title"
+    });
+    let cellOption = ExUI.stack({
+        html: ExUI.stack({
+            html: `
+                <input type="checkbox" class="sign-checkbox" id="report__switch" tabindex="0">
+            `,
+            cls: "ui-cell__switch"
+        }),
+        cls: "ui-cell__option"
+    });
+    let panel = ExUI.stack({
+        html: `
+            <select id='report__select'>
+            </select>
+            <div class="report__option">
+                <label>词：<input id="report__word" type="text" placeholder="re(正则)=期望匹配" title="普通词：弹幕包含即命中；re(正则)=期望匹配：用正则匹配弹幕，且首个匹配必须与「期望匹配」完全相等才算命中"/></label>
+                <label>类型：<select id='report__type'></select></label>
+                <label>理由：<input id="report__reason" type="text" maxlength="100" placeholder="可留空，填了按「其它」一并提交"/></label>
+            </div>
+        `,
+        legacy: "report__panel"
+    });
+    /* 抽屉只是面板，不该继承 .ui-stack 的 display:flex —— 去掉该类，默认收起回到单类选择器 */
+    panel = panel.replace('class="ui-stack ', 'class="');
+    panel = panel.replace(/<\/div>$/, "<div class='ui-cell__actions'><input type='button' id='report__add' value='添加' /><input type='button' id='report__del' value='删除' /></div></div>");
+
+    let typeSelect = null;
+    let cell = ExUI.node(ExUI.stack({ html: cellTitle + cellOption + panel, cls: "ui-cell" }));
+    if (cell) typeSelect = cell.querySelector("#report__type");
+    if (typeSelect) {
+        for (let i = 0; i < LiveTool_Report_TYPES.length; i++) {
+            typeSelect.options.add(new Option(LiveTool_Report_TYPES[i][1], LiveTool_Report_TYPES[i][0]));
+        }
+    }
+
+    let container = document.getElementsByClassName("livetool")[0];
+    if (container) {
+        container.insertBefore(cell, container.childNodes[0]);
+    } else {
+        ExGuard_warn("自动举报", "未找到 .livetool 容器，面板未插入（该模块不启用）");
+    }
+}
+
+function LiveTool_Report_insertFunc() {
+    let switchEl = document.getElementById("report__switch");
+    let titleEl = document.getElementById("report__title");
+    let panelEl = document.getElementsByClassName("report__panel")[0];
+    let selectEl = document.getElementById("report__select");
+    if (!switchEl || !titleEl || !panelEl || !selectEl) {
+        ExGuard_warn("自动举报", "面板控件缺失，忽略本次绑定");
+        return;
+    }
+
+    switchEl.addEventListener("click", function () {
+        isReportOn = !!switchEl.checked;
+        saveData_isReport();
+    });
+
+    titleEl.addEventListener("click", function () {
+        if (panelEl.style.display !== "block" && panelEl.style.display !== "flex") {
+            panelEl.style.display = "flex";
+            LiveTool_hideDrawerPanelsExcept("report__panel");
+        } else {
+            panelEl.style.display = "none";
+        }
+    });
+
+    selectEl.onclick = function () {
+        if (this.options.length == 0) {
+            return;
+        }
+        let word = this.options[this.selectedIndex].text;
+        let item = reportWordList[word] || {};
+        let wordEl = document.getElementById("report__word");
+        let typeEl = document.getElementById("report__type");
+        let reasonEl = document.getElementById("report__reason");
+        if (!wordEl || !typeEl || !reasonEl) {
+            return;
+        }
+        wordEl.value = word;
+        selectOptionByValue("report__type", String(item.type || "1"));
+        reasonEl.value = String(item.reason || "");
+    };
+
+    let addEl = document.getElementById("report__add");
+    if (addEl) {
+        addEl.addEventListener("click", function () {
+            let wordEl = document.getElementById("report__word");
+            let typeEl = document.getElementById("report__type");
+            let reasonEl = document.getElementById("report__reason");
+            if (!wordEl || !typeEl || !reasonEl) {
+                return;
+            }
+            let word = wordEl.value;
+            if (word == "") {
+                return;
+            }
+            let type = String(typeEl.value || "1");
+            let reason = String(reasonEl.value || "");
+            if (reportWordList.hasOwnProperty(word)) {
+                showMessage("【自动举报】规则「" + word + "」已存在，已更新", "info");
+            }
+            reportWordList[word] = { type: type, reason: reason };
+            let select = document.getElementById("report__select");
+            if (select && !LiveTool_Report_hasOption(select, word)) {
+                select.options.add(new Option(word, ""));
+            }
+            saveData_Report();
+        });
+    }
+
+    let delEl = document.getElementById("report__del");
+    if (delEl) {
+        delEl.addEventListener("click", function () {
+            let select = document.getElementById("report__select");
+            if (!select || select.options.length == 0) {
+                return;
+            }
+            let word = select.options[select.selectedIndex].text;
+            delete reportWordList[word];
+            select.options.remove(select.selectedIndex);
+            saveData_Report();
+        });
+    }
+}
+
+function LiveTool_Report_hasOption(select, word) {
+    for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].text === word) return true;
+    }
+    return false;
+}
+
+function saveData_Report() {
+    localStorage.setItem("ExSave_Report", JSON.stringify(reportWordList));
+}
+
+function saveData_isReport() {
+    let roomIds = [];
+    let raw = localStorage.getItem("ExSave_isReport");
+    if (raw != null) {
+        let parsed = JSON.parse(raw) || {};
+        if ("rooms" in parsed == true) {
+            roomIds = parsed.rooms || [];
+        }
+    }
+    let index = roomIds.indexOf(rid);
+    if (isReportOn == true) {
+        if (index == -1) roomIds.push(rid);
+    } else if (index != -1) {
+        roomIds.splice(index, 1);
+    }
+    localStorage.setItem("ExSave_isReport", JSON.stringify({ rooms: roomIds }));
+}
+
+function initPkg_Report_Set() {
+    let raw = localStorage.getItem("ExSave_Report");
+    if (raw != null) {
+        let parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+            reportWordList = parsed;
+            let select = document.getElementById("report__select");
+            if (select) {
+                for (let key in parsed) {
+                    if (parsed.hasOwnProperty(key)) {
+                        select.options.add(new Option(key, ""));
+                    }
+                }
+            }
+        }
+    }
+
+    raw = localStorage.getItem("ExSave_isReport");
+    let roomIds = [];
+    if (raw != null) {
+        let parsed = JSON.parse(raw) || {};
+        if ("rooms" in parsed == true) {
+            roomIds = parsed.rooms || [];
+        }
+    }
+    isReportOn = roomIds.indexOf(rid) != -1;
+    let switchEl = document.getElementById("report__switch");
+    if (switchEl) switchEl.checked = isReportOn;
+}
+
+/** 取页面自己那条已登录的长连接（只有它能举报：匿名连接发 chatmsgrep 直接报错）。 */
+function LiveTool_Report_gs() {
+    let pageWin = typeof exPageWindow === "function" ? exPageWindow() : null;
+    let proxy = pageWin && pageWin.socketProxy;
+    let gs = proxy && proxy.socket && proxy.socket.GS;
+    return gs && typeof gs.send === "function" ? gs : null;
+}
+
+/**
+ * 提交一条举报。返回 false = 没交出去（连接没就绪 / 报文异常），原因只写日志，不打扰用户。
+ * packetRid 用报文自己的 rid（页面全局 rid 在靓号房间可能与真实房间号不同）。
+ */
+function LiveTool_Report_send(cid, typeBits, reason, packetRid) {
+    if (!cid) {
+        ExGuard_warn("自动举报", "弹幕报文缺少 cid，本条跳过");
+        return false;
+    }
+    let gs = LiveTool_Report_gs();
+    if (!gs) {
+        ExGuard_warn("自动举报", "未找到页面 socketProxy.socket.GS（举报通道没就绪），本条跳过");
+        return false;
+    }
+    let bits = Number(typeBits) || 0;
+    let text = String(reason || "");
+    if (text.length > 0) bits = bits | LIVE_TOOL_REPORT_TYPE_OTHER;
+    try {
+        gs.send({
+            type: "chatmsgrep",
+            rept: 0,
+            subt: bits,
+            otres: text,
+            chatmsgid: String(cid),
+            rid: String(packetRid || rid || ""),
+            suid: "",
+            pid: ""
+        });
+    } catch (e) {
+        ExGuard_warn("自动举报", "举报报文发送失败：" + ((e && e.message) || e));
+        return false;
+    }
+    console.log("[DouyuEx][自动举报] 已提交：cid=" + cid + " 类型=" + bits + " 理由=" + (text || "（空）"));
+    return true;
+}
+
+/** 记住已提交的 cid：只用于同一房间内的去重。 ponytail: 上限 500 条直接清空，按量级够用；攒到内存问题再换 LRU。 */
+function LiveTool_Report_markDone(cid) {
+    let keys = Object.keys(reportDoneCids);
+    if (keys.length >= 500) reportDoneCids = {};
+    reportDoneCids[cid] = 1;
+}
+
+async function initPkg_LiveTool_Report_Handle(text) {
+    if (isReportOn == false) {
+        return;
+    }
+    if (getType(text) != "chatmsg") {
+        return;
+    }
+    let uid = getStrMiddle(text, "uid@=", "/");
+    if (uid == my_uid) {
+        return;
+    }
+    let cid = getStrMiddle(text, "cid@=", "/");
+    if (!cid || reportDoneCids.hasOwnProperty(cid)) {
+        return;
+    }
+    let txt = getStrMiddle(text, "txt@=", "/");
+    if (txt === false) {
+        return;
+    }
+    let packetRid = getStrMiddle(text, "rid@=", "/");
+    for (let key in reportWordList) {
+        if (key == "") {
+            continue;
+        }
+        if (LiveTool_keywordRuleHit(key, txt) != true) {
+            continue;
+        }
+        let item = reportWordList[key] || {};
+        let ok = LiveTool_Report_send(cid, item.type, item.reason, packetRid);
+        if (ok) {
+            LiveTool_Report_markDone(cid);
+        }
+        break;
+    }
+}

@@ -645,7 +645,8 @@
 .enter__panel,
 .mute__panel,
 .gift__panel,
-.reply__panel {
+.reply__panel,
+.report__panel {
     display: none;
     width: 100% !important;
     max-width: 100% !important;
@@ -3524,7 +3525,7 @@ S4.5-b · 单属性工具类（自描述：类名 = 属性 + 值）
     margin: 0 var(--dx-space-6) var(--dx-space-3);
 }
 /* 2) 抽屉里的字段改为纵向排列，避免「选项：」被挤出后裁掉 */
-.vote__option, .enter__option, .reply__option, .mute__option, .gift__option {
+.vote__option, .enter__option, .reply__option, .mute__option, .gift__option, .report__option {
     display: flex;
     flex-direction: column;
     gap: var(--dx-space-3);
@@ -3670,13 +3671,13 @@ S4.5-b · 单属性工具类（自描述：类名 = 属性 + 值）
 }
 
 /* 直播工具抽屉：字段统一成「标签 + 输入」一行，按钮变胶囊，选择框占满 */
-.vote__panel, .enter__panel, .reply__panel, .mute__panel, .gift__panel {
+.vote__panel, .enter__panel, .reply__panel, .mute__panel, .gift__panel, .report__panel {
     /* 不写 display：默认态由上面的 display:none 管，展开时由 JS 设 flex */
     flex-direction: column;
     gap: var(--dx-space-3);
 }
 .vote__panel label, .enter__panel label, .reply__panel label,
-.mute__panel label, .gift__panel label {
+.mute__panel label, .gift__panel label, .report__panel label {
     display: flex;
     align-items: center;
     gap: var(--dx-space-3);
@@ -3686,7 +3687,7 @@ S4.5-b · 单属性工具类（自描述：类名 = 属性 + 值）
     color: var(--dx-text-body);
 }
 .vote__panel label > input, .enter__panel label > input, .reply__panel label > input,
-.mute__panel label > input, .gift__panel label > input {
+.mute__panel label > input, .gift__panel label > input, .report__panel label > input {
     flex: 1 1 auto;
     min-width: 0;
     height: var(--dx-size-32);
@@ -3696,7 +3697,8 @@ S4.5-b · 单属性工具类（自描述：类名 = 属性 + 值）
     background: var(--dx-surface-row);
     color: var(--dx-text-body);
     font-size: var(--dx-font-12);
-}.vote__panel select, .enter__panel select, .reply__panel select, .mute__panel select, .gift__panel select {
+}.vote__panel select, .enter__panel select, .reply__panel select, .mute__panel select, .gift__panel select,
+.report__panel select {
     width: 100% !important;
     height: var(--dx-size-32) !important;
     padding: 0 var(--dx-space-4) !important;
@@ -3709,7 +3711,7 @@ S4.5-b · 单属性工具类（自描述：类名 = 属性 + 值）
 /* 添加/删除：小胶囊，等宽，横排 */
 .vote__panel input[type="button"], .enter__panel input[type="button"],
 .reply__panel input[type="button"], .mute__panel input[type="button"],
-.gift__panel input[type="button"] {
+.gift__panel input[type="button"], .report__panel input[type="button"] {
     width: auto !important;
     min-width: var(--dx-size-56);
     margin-left: 0 !important;
@@ -3742,7 +3744,7 @@ S4.5-b · 单属性工具类（自描述：类名 = 属性 + 值）
 }
 .vote__panel input[type="text"], .enter__panel input[type="text"],
 .reply__panel input[type="text"], .mute__panel input[type="text"],
-.gift__panel input[type="text"] {
+.gift__panel input[type="text"], .report__panel input[type="text"] {
     height: var(--dx-size-32) !important;
     padding: 0 var(--dx-space-4) !important;
     border: var(--dx-border-row) !important;
@@ -3876,7 +3878,8 @@ input[type="checkbox"].sign-checkbox:checked,
 .ui-row.is-on { background: rgba(0, 102, 255, 0.05); box-shadow: inset 2px 0 0 var(--dx-accent); }
 
 /* 抽屉删除：危险色文字，与添加区分 */
-.vote__panel input#vote__del, .enter__panel input[id$="__del"], .reply__panel input[id$="__del"], .mute__panel input[id$="__del"], .gift__panel input[id$="__del"] {
+.vote__panel input#vote__del, .enter__panel input[id$="__del"], .reply__panel input[id$="__del"], .mute__panel input[id$="__del"], .gift__panel input[id$="__del"],
+.report__panel input[id$="__del"] {
     color: var(--dx-state-danger) !important;
     border-color: rgba(185, 28, 28, 0.35) !important;
 }
@@ -3914,17 +3917,17 @@ input[type="checkbox"].sign-checkbox:checked,
 /* --- 清理批次 E · 终检收尾 -------------------------------------------- */
 /* 1) 抽屉输入框：白边白底在白色抽屉上等于隐形，改成可见描边 */
 .vote__panel label > input, .enter__panel label > input, .reply__panel label > input,
-.mute__panel label > input, .gift__panel label > input {
+.mute__panel label > input, .gift__panel label > input, .report__panel label > input {
     border: 1px solid rgba(15, 23, 42, 0.14) !important;
     background: #ffffff !important;
 }
 /* 2) 抽屉字段占满宽度；添加/删除等宽 */
-.vote__option, .enter__option, .reply__option, .mute__option, .gift__option {
+.vote__option, .enter__option, .reply__option, .mute__option, .gift__option, .report__option {
     width: 100% !important;
 }
 .vote__panel input[type="button"], .enter__panel input[type="button"],
 .reply__panel input[type="button"], .mute__panel input[type="button"],
-.gift__panel input[type="button"] {
+.gift__panel input[type="button"], .report__panel input[type="button"] {
     flex: 1 1 0 !important;
     min-width: 0 !important;
 }
@@ -3975,7 +3978,8 @@ input[type="checkbox"].sign-checkbox:checked,
 .enter__panel input[type="button"],
 .reply__panel input[type="button"],
 .mute__panel input[type="button"],
-.gift__panel input[type="button"] {
+.gift__panel input[type="button"],
+.report__panel input[type="button"] {
     height: 28px !important;
     min-width: 0 !important;
     padding: 0 var(--dx-space-5) !important;
