@@ -76,6 +76,8 @@ function makeSandbox(opts) {
             getDone: function () { return reportDoneCids; },
             sortedRules: LiveTool_Report_sortedRules,
             setMinInterval: function (ms) { LIVE_TOOL_REPORT_MIN_INTERVAL = ms; },
+            getMinInterval: function () { return LIVE_TOOL_REPORT_MIN_INTERVAL; },
+            intervalOf: LiveTool_Report_interval,
             getQueue: function () { return reportQueue; },
             getLastSentAt: function () { return reportLastSentAt; }
         };
@@ -208,7 +210,9 @@ function testPanelWiring() {
         return {
             init: initPkg_LiveTool_Report,
             getRules: function () { return reportWordList; },
-            isOn: function () { return isReportOn; }
+            isOn: function () { return isReportOn; },
+            getMinInterval: function () { return LIVE_TOOL_REPORT_MIN_INTERVAL; },
+            intervalOf: LiveTool_Report_interval,
         };
         `
     );
@@ -255,6 +259,19 @@ function testPanelWiring() {
     sw.click();
     const rooms = JSON.parse(win.localStorage.getItem("ExSave_isReport")).rooms;
     assert.ok(rooms.indexOf("9999") !== -1, "开启后当前房间必须记进 ExSave_isReport");
+
+    // 最小间隔：面板可改，写 ExSave_ReportInterval，越界按上下限收敛
+    const iv = win.document.getElementById("report__interval");
+    assert.strictEqual(iv.value, "1", "默认间隔应为 1 秒，实际 " + JSON.stringify(iv.value));
+    iv.value = "3";
+    iv.dispatchEvent(new win.Event("change"));
+    assert.strictEqual(api.getMinInterval(), 3000, "改成 3 秒后运行中的间隔必须同步");
+    assert.strictEqual(win.localStorage.getItem("ExSave_ReportInterval"), "3000", "间隔必须写进 ExSave_ReportInterval");
+    iv.value = "99";
+    iv.dispatchEvent(new win.Event("change"));
+    assert.strictEqual(api.getMinInterval(), 10000, "超过上限必须截到 10 秒");
+    assert.strictEqual(iv.value, "10", "越界后输入框要回显收敛后的值");
+    assert.strictEqual(api.intervalOf("abc"), 1000, "非数字回落到默认 1 秒");
 
     // 删规则
     const sel = win.document.getElementById("report__select");

@@ -33,8 +33,11 @@ const LiveTool_Report_TYPES = [
 
 const LIVE_TOOL_REPORT_TYPE_OTHER = 128;
 
-/* 相邻两条举报的最小间隔（毫秒）。 ponytail: 先按 1 秒；被风控收紧就调这个常量。 */
-let LIVE_TOOL_REPORT_MIN_INTERVAL = 1000;
+/* 相邻两条举报的最小间隔（毫秒）：默认 1 秒，面板可改，存 ExSave_ReportInterval。
+   ponytail: 上限 10 秒（再慢就没意义了）、下限 0，够用；真需要更细的分级再说。 */
+const LIVE_TOOL_REPORT_INTERVAL_DEFAULT = 1000;
+const LIVE_TOOL_REPORT_INTERVAL_MAX = 10000;
+let LIVE_TOOL_REPORT_MIN_INTERVAL = LIVE_TOOL_REPORT_INTERVAL_DEFAULT;
 /* 排队上限：连发命中时不会无限堆内存，超出的直接丢弃并告警。 ponytail: 50 条够用，真不够再调。 */
 const LIVE_TOOL_REPORT_QUEUE_MAX = 50;
 
@@ -82,6 +85,7 @@ function LiveTool_Report_insertDom() {
                 <label>类型：<select id='report__type'></select></label>
                 <label>优先级：<input id="report__priority" type="text" maxlength="3" placeholder="越大越先匹配" title="数字，越大越优先；同优先级按添加先后"/></label>
                 <label>理由：<input id="report__reason" type="text" maxlength="100" placeholder="可留空，填了按「其它」一并提交"/></label>
+                <label>间隔：<input id="report__interval" type="text" maxlength="4" placeholder="秒，默认1" title="相邻两条举报的最小间隔（秒），0 = 不限速，最大 10"/></label>
             </div>
         `,
         legacy: "report__panel"
@@ -122,6 +126,15 @@ function LiveTool_Report_insertFunc() {
         if (!isReportOn) LiveTool_Report_clearQueue();
         saveData_isReport();
     });
+
+    let intervalEl = document.getElementById("report__interval");
+    if (intervalEl) {
+        intervalEl.addEventListener("change", function () {
+            LIVE_TOOL_REPORT_MIN_INTERVAL = LiveTool_Report_interval(intervalEl.value);
+            intervalEl.value = String(LIVE_TOOL_REPORT_MIN_INTERVAL / 1000);
+            localStorage.setItem("ExSave_ReportInterval", String(LIVE_TOOL_REPORT_MIN_INTERVAL));
+        });
+    }
 
     titleEl.addEventListener("click", function () {
         if (panelEl.style.display !== "block" && panelEl.style.display !== "flex") {
@@ -225,6 +238,18 @@ function saveData_isReport() {
 }
 
 function initPkg_Report_Set() {
+    let rawInterval = localStorage.getItem("ExSave_ReportInterval");
+    let storedMs = rawInterval == null ? LIVE_TOOL_REPORT_INTERVAL_DEFAULT : Number(rawInterval);
+    if (isNaN(storedMs) || storedMs < 0) {
+        storedMs = LIVE_TOOL_REPORT_INTERVAL_DEFAULT;
+    }
+    if (storedMs > LIVE_TOOL_REPORT_INTERVAL_MAX) {
+        storedMs = LIVE_TOOL_REPORT_INTERVAL_MAX;
+    }
+    LIVE_TOOL_REPORT_MIN_INTERVAL = storedMs;
+    let intervalEl = document.getElementById("report__interval");
+    if (intervalEl) intervalEl.value = String(LIVE_TOOL_REPORT_MIN_INTERVAL / 1000);
+
     let raw = localStorage.getItem("ExSave_Report");
     if (raw != null) {
         let parsed = JSON.parse(raw);
@@ -266,6 +291,14 @@ function LiveTool_Report_gs() {
 function LiveTool_Report_number(value) {
     let num = parseInt(value, 10);
     return isNaN(num) ? 0 : num;
+}
+
+/** 面板里的间隔（秒）→ 毫秒：非数字回落到默认，负数按 0，超过上限截顶。 */
+function LiveTool_Report_interval(value) {
+    let sec = parseFloat(value);
+    if (isNaN(sec) || sec < 0) return LIVE_TOOL_REPORT_INTERVAL_DEFAULT;
+    let ms = Math.round(sec * 1000);
+    return ms > LIVE_TOOL_REPORT_INTERVAL_MAX ? LIVE_TOOL_REPORT_INTERVAL_MAX : ms;
 }
 
 /**
