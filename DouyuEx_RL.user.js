@@ -4,7 +4,7 @@
 // @homepageURL  https://github.com/xayahcore/DouyuEx-RL
 // @supportURL   https://github.com/xayahcore/DouyuEx-RL/issues
 // @icon         data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB3aWR0aD0iMTA4cHgiIGhlaWdodD0iMTA4cHgiIHZpZXdCb3g9IjAgMCAxMDggMTA4IiB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiPgogICAgPHRpdGxlPueyvueBteeQgzwvdGl0bGU+CiAgICA8ZyBpZD0i6aG16Z2iLTEiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxIiBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPgogICAgICAgIDxnIGlkPSLnsr7ngbXnkIMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuODMwNzY5LCAwLjgzMDc2OSkiIGZpbGwtcnVsZT0ibm9uemVybyI+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik01My4xNjkyMzA3LDEwNi4zMzg0NjEgQzIzLjgyNzY5MjIsMTA2LjMzODQ2MSAwLDgyLjUxMDc2OTIgMCw1My4xNjkyMzA3IEMwLDUxLjAwMzA3NjkgMS43NzIzMDc3NSw0OS4yMzA3NjkyIDMuOTM4NDYxNSw0OS4yMzA3NjkyIEwzMy40NzY5MjMsNDkuMjMwNzY5MiBDMzUuNjQzMDc2OSw0OS4yMzA3NjkyIDM3LjQxNTM4NDUsNTEuMDAzMDc3IDM3LjQxNTM4NDYsNTMuMTY5MjMwNyBDMzcuNDE1Mzg0Niw2MS44MzM4NDYxIDQ0LjUwNDYxNTQsNjguOTIzMDc2OSA1My4xNjkyMzA3LDY4LjkyMzA3NjkgQzYxLjgzMzg0NjEsNjguOTIzMDc2OSA2OC45MjMwNzY5LDYxLjgzMzg0NjEgNjguOTIzMDc2OSw1My4xNjkyMzA3IEM2OC45MjMwNzY5LDUxLjAwMzA3NjkgNzAuNjk1Mzg0Niw0OS4yMzA3NjkyIDcyLjg2MTUzODUsNDkuMjMwNzY5MiBMMTAyLjQsNDkuMjMwNzY5MiBDMTA0LjU2NjE1NCw0OS4yMzA3NjkyIDEwNi4zMzg0NjEsNTEuMDAzMDc3IDEwNi4zMzg0NjEsNTMuMTY5MjMwNyBDMTA2LjMzODQ2MSw4Mi41MTA3NjkyIDgyLjUxMDc2OTIsMTA2LjMzODQ2MSA1My4xNjkyMzA3LDEwNi4zMzg0NjEgWiIgaWQ9Iui3r+W+hCIgZmlsbD0iIzMzMzYzQSI+PC9wYXRoPgogICAgICAgICAgICA8cGF0aCBkPSJNOC4wNzM4NDYxMiw1Ny4xMDc2OTIyIEMxMC4wNDMwNzY5LDgwLjI0NjE1MzcgMjkuNTM4NDYxNSw5OC40NjE1Mzg1IDUzLjE2OTIzMDcsOTguNDYxNTM4NSBDNzYuOCw5OC40NjE1Mzg1IDk2LjI5NTM4NDYsODAuMjQ2MTUzOSA5OC4yNjQ2MTU0LDU3LjEwNzY5MjIgTDc2LjUwNDYxNTQsNTcuMTA3NjkyMiBDNzQuNjMzODQ2MSw2OC4yMzM4NDYxIDY0Ljg4NjE1MzksNzYuOCA1My4xNjkyMzA3LDc2LjggQzQxLjQ1MjMwNzYsNzYuOCAzMS43MDQ2MTU0LDY4LjIzMzg0NjEgMjkuODMzODQ2MSw1Ny4xMDc2OTIyIEw4LjA3Mzg0NjEyLDU3LjEwNzY5MjIgWiIgaWQ9Iui3r+W+hCIgZmlsbD0iI0ZGRkZGRiI+PC9wYXRoPgogICAgICAgICAgICA8cGF0aCBkPSJNNTMuMTY5MjMwOCwzLjkzODQ2MTUgQzI1Ljk5Mzg0NjEsMy45Mzg0NjE1IDMuOTM4NDYxNSwyNS45OTM4NDYxIDMuOTM4NDYxNSw1My4xNjkyMzA3IEwzMy40NzY5MjMsNTMuMTY5MjMwNyBDMzMuNDc2OTIzLDQyLjMzODQ2MTUgNDIuMzM4NDYxNSwzMy40NzY5MjMgNTMuMTY5MjMwOCwzMy40NzY5MjMgQzY0LDMzLjQ3NjkyMyA3Mi44NjE1Mzg1LDQyLjMzODQ2MTUgNzIuODYxNTM4NSw1My4xNjkyMzA3IEwxMDIuNCw1My4xNjkyMzA3IEMxMDIuNCwyNS45OTM4NDYxIDgwLjM0NDYxNTQsMy45Mzg0NjE1IDUzLjE2OTIzMDgsMy45Mzg0NjE1IFoiIGlkPSLot6/lvoQiIGZpbGw9IiNENjA5MDkiPjwvcGF0aD4KICAgICAgICAgICAgPHBhdGggZD0iTTEwMi40LDU3LjEwNzY5MjIgTDcyLjg2MTUzODUsNTcuMTA3NjkyMiBDNzAuNjk1Mzg0Niw1Ny4xMDc2OTIyIDY4LjkyMzA3Nyw1NS4zMzUzODQ1IDY4LjkyMzA3NjksNTMuMTY5MjMwNyBDNjguOTIzMDc2OSw0NC41MDQ2MTU0IDYxLjgzMzg0NjEsMzcuNDE1Mzg0NiA1My4xNjkyMzA3LDM3LjQxNTM4NDYgQzQ0LjUwNDYxNTQsMzcuNDE1Mzg0NiAzNy40MTUzODQ2LDQ0LjUwNDYxNTQgMzcuNDE1Mzg0Niw1My4xNjkyMzA3IEMzNy40MTUzODQ2LDU1LjMzNTM4NDYgMzUuNjQzMDc2OSw1Ny4xMDc2OTIyIDMzLjQ3NjkyMyw1Ny4xMDc2OTIyIEwzLjkzODQ2MTUsNTcuMTA3NjkyMiBDMS43NzIzMDc2Miw1Ny4xMDc2OTIyIDAsNTUuMzM1Mzg0NSAwLDUzLjE2OTIzMDcgQzAsMjMuODI3NjkyMiAyMy44Mjc2OTIzLDAgNTMuMTY5MjMwNywwIEM4Mi41MTA3NjkyLDAgMTA2LjMzODQ2MSwyMy44Mjc2OTIyIDEwNi4zMzg0NjEsNTMuMTY5MjMwNyBDMTA2LjMzODQ2MSw1NS4zMzUzODQ2IDEwNC41NjYxNTQsNTcuMTA3NjkyMiAxMDIuNCw1Ny4xMDc2OTIyIFoiIGlkPSLot6/lvoQiIGZpbGw9IiMzMzM2M0EiPjwvcGF0aD4KICAgICAgICAgICAgPHBhdGggZD0iTTc2LjUwNDYxNTQsNDkuMjMwNzY5MyBMOTguMzYzMDc2OSw0OS4yMzA3NjkzIEM5Ni4yOTUzODQ2LDI2LjA5MjMwNzYgNzYuOCw3Ljg3NjkyMyA1My4xNjkyMzA3LDcuODc2OTIzIEMyOS41Mzg0NjE1LDcuODc2OTIzIDEwLjA0MzA3NjksMjYuMDkyMzA3NiA4LjA3Mzg0NjEyLDQ5LjIzMDc2OTMgTDI5LjkzMjMwNzYsNDkuMjMwNzY5MyBDMzEuNzA0NjE1NCwzOC4xMDQ2MTU0IDQxLjQ1MjMwNzYsMjkuNTM4NDYxNSA1My4xNjkyMzA3LDI5LjUzODQ2MTUgQzY0Ljg4NjE1MzksMjkuNTM4NDYxNSA3NC42MzM4NDYxLDM4LjEwNDYxNTQgNzYuNTA0NjE1NCw0OS4yMzA3NjkzIEw3Ni41MDQ2MTU0LDQ5LjIzMDc2OTMgWiIgaWQ9Iui3r+W+hCIgZmlsbD0iI0Q2MDkwOSI+PC9wYXRoPgogICAgICAgICAgICA8cGF0aCBkPSJNNTMuMTY5MjMwNyw3Ni44IEM0MC4xNzIzMDc2LDc2LjggMjkuNTM4NDYxNSw2Ni4xNjYxNTM5IDI5LjUzODQ2MTUsNTMuMTY5MjMwNyBDMjkuNTM4NDYxNSw0MC4xNzIzMDc2IDQwLjE3MjMwNzYsMjkuNTM4NDYxNSA1My4xNjkyMzA3LDI5LjUzODQ2MTUgQzY2LjE2NjE1MzksMjkuNTM4NDYxNSA3Ni44LDQwLjE3MjMwNzYgNzYuOCw1My4xNjkyMzA3IEM3Ni44LDY2LjE2NjE1MzkgNjYuMTY2MTUzOSw3Ni44IDUzLjE2OTIzMDcsNzYuOCBaIiBpZD0i6Lev5b6EIiBmaWxsPSIjMzMzNjNBIj48L3BhdGg+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik01My4xNjkyMzA3LDM3LjQxNTM4NDYgQzQ0LjUwNDYxNTQsMzcuNDE1Mzg0NiAzNy40MTUzODQ2LDQ0LjUwNDYxNTQgMzcuNDE1Mzg0Niw1My4xNjkyMzA3IEMzNy40MTUzODQ2LDYxLjgzMzg0NjEgNDQuNTA0NjE1NCw2OC45MjMwNzY5IDUzLjE2OTIzMDcsNjguOTIzMDc2OSBDNjEuODMzODQ2MSw2OC45MjMwNzY5IDY4LjkyMzA3NjksNjEuODMzODQ2MSA2OC45MjMwNzY5LDUzLjE2OTIzMDcgQzY4LjkyMzA3NjksNDQuNTA0NjE1NCA2MS44MzM4NDYxLDM3LjQxNTM4NDYgNTMuMTY5MjMwNywzNy40MTUzODQ2IEw1My4xNjkyMzA3LDM3LjQxNTM4NDYgWiIgaWQ9Iui3r+W+hCIgZmlsbD0iI0ZGRkZGRiI+PC9wYXRoPgogICAgICAgICAgICA8cGF0aCBkPSJNNDMuMzIzMDc2OSw1My4xNjkyMzA3IEM0My4zMjMwNzY5LDU4LjYwNzExMTQgNDcuNzMxMzUwMSw2My4wMTUzODQ2IDUzLjE2OTIzMDcsNjMuMDE1Mzg0NiBDNTguNjA3MTExNCw2My4wMTUzODQ2IDYzLjAxNTM4NDYsNTguNjA3MTExNCA2My4wMTUzODQ2LDUzLjE2OTIzMDcgQzYzLjAxNTM4NDYsNDcuNzMxMzUwMSA1OC42MDcxMTE0LDQzLjMyMzA3NjkgNTMuMTY5MjMwNyw0My4zMjMwNzY5IEM0Ny43MzEzNTAxLDQzLjMyMzA3NjkgNDMuMzIzMDc2OSw0Ny43MzEzNTAxIDQzLjMyMzA3NjksNTMuMTY5MjMwNyBaIiBpZD0i6Lev5b6EIiBmaWxsPSIjMzMzNjNBIj48L3BhdGg+CiAgICAgICAgPC9nPgogICAgPC9nPgo8L3N2Zz4=
-// @version      2026.11.29.03
+// @version      2026.11.29.04
 // @description  DouyuEx-RL 纯净重构版：源头全链路无缝最高画质（彻底告别开播二次切流卡顿）/ 活跃榜贡献值原生极速注入 / 物理单例长连接多路复用 / 优雅阻断P2P上传 / 彻底去除弹窗广告 / 剥离历史冗余死重
 // @author       xayahcore
 // @match			*://*.douyu.com/0*
@@ -4332,7 +4332,7 @@ button.ui-btn--quiet {
     width: 70px;
 }
 #report__type {
-    width: 90px;
+    width: 110px;
 }
 #report__priority {
     width: 46px;
@@ -12651,7 +12651,7 @@ function LiveTool_Report_insertDom() {
             </select>
             <div class="report__option">
                 <label>词：<input id="report__word" type="text" placeholder="re(正则)=期望匹配" title="普通词：弹幕包含即命中；re(正则)=期望匹配：用正则匹配弹幕，且首个匹配必须与「期望匹配」完全相等才算命中"/></label>
-                <label>类型：<select id='report__type'></select></label>
+                <label>类型：<select id='report__type' multiple size='6' title="可多选：按住 Ctrl（Mac 为 Cmd）点选多个，提交时按位掩码合并"></select></label>
                 <label>优先级：<input id="report__priority" type="text" maxlength="3" placeholder="越大越先匹配" title="数字，越大越优先；同优先级按添加先后"/></label>
                 <label>理由：<input id="report__reason" type="text" maxlength="100" placeholder="可留空，填了按「其它」一并提交"/></label>
                 <label>间隔：<input id="report__interval" type="text" maxlength="4" placeholder="秒，默认1" title="相邻两条举报的最小间隔（秒），0 = 不限速，最大 10"/></label>
@@ -12666,7 +12666,10 @@ function LiveTool_Report_insertDom() {
         cls: "ui-cell"
     }));
     if (cell) typeSelect = cell.querySelector("#report__type");
-    if (typeSelect) for (let i = 0; i < LiveTool_Report_TYPES.length; i++) typeSelect.options.add(new Option(LiveTool_Report_TYPES[i][1], LiveTool_Report_TYPES[i][0]));
+    if (typeSelect) {
+        for (let i = 0; i < LiveTool_Report_TYPES.length; i++) typeSelect.options.add(new Option(LiveTool_Report_TYPES[i][1], LiveTool_Report_TYPES[i][0]));
+        if (typeSelect.options.length > 0) typeSelect.options[0].selected = true;
+    }
     let container = document.getElementsByClassName("livetool")[0];
     if (container) container.insertBefore(cell, container.childNodes[0]); else ExGuard_warn("自动举报", "未找到 .livetool 容器，面板未插入（该模块不启用）");
 }
@@ -12699,7 +12702,7 @@ function LiveTool_Report_insertFunc() {
         let reasonEl = document.getElementById("report__reason");
         let priorityEl = document.getElementById("report__priority");
         if (!wordEl || !typeEl || !reasonEl || !priorityEl) return;
-        wordEl.value = word, selectOptionByValue("report__type", String(item.type || "1")), 
+        wordEl.value = word, LiveTool_Report_applyTypeBits(typeEl, LiveTool_Report_typeBits(item.type)), 
         priorityEl.value = String(LiveTool_Report_number(item.priority)), reasonEl.value = String(item.reason || "");
     };
     let addEl = document.getElementById("report__add");
@@ -12711,7 +12714,7 @@ function LiveTool_Report_insertFunc() {
         if (!wordEl || !typeEl || !reasonEl || !priorityEl) return;
         let word = wordEl.value;
         if ("" == word) return;
-        let type = String(typeEl.value || "1");
+        let type = String(LiveTool_Report_selectedTypeBits(typeEl) || 1);
         let reason = String(reasonEl.value || "");
         let priority = LiveTool_Report_number(priorityEl.value);
         if (reportWordList.hasOwnProperty(word)) showMessage("【自动举报】规则「" + word + "」已存在，已更新", "info");
@@ -12792,6 +12795,34 @@ function LiveTool_Report_gs() {
     let proxy = pageWin && pageWin.socketProxy;
     let gs = proxy && proxy.socket && proxy.socket.GS;
     return gs && "function" === typeof gs.send ? gs : null;
+}
+
+function LiveTool_Report_typeBits(value) {
+    let bits = 0;
+    let parts = String(null == value ? "" : value).split(",");
+    for (let i = 0; i < parts.length; i++) {
+        let one = Number(parts[i].trim());
+        if (!isNaN(one) && one > 0) bits |= one;
+    }
+    return bits || 1;
+}
+
+function LiveTool_Report_selectedTypeBits(select) {
+    if (!select) return 0;
+    let bits = 0;
+    for (let i = 0; i < select.options.length; i++) if (select.options[i].selected) {
+        let one = Number(select.options[i].value);
+        if (!isNaN(one) && one > 0) bits |= one;
+    }
+    return bits;
+}
+
+function LiveTool_Report_applyTypeBits(select, bits) {
+    if (!select) return;
+    for (let i = 0; i < select.options.length; i++) {
+        let one = Number(select.options[i].value);
+        select.options[i].selected = !isNaN(one) && 0 != (one & bits);
+    }
 }
 
 function LiveTool_Report_number(value) {
@@ -19428,7 +19459,7 @@ function TitleTime_boot() {
     true;
 }
 
-var curVersion = "undefined" !== typeof GM_info && GM_info.script && GM_info.script.version ? GM_info.script.version : "2026.11.29.03";
+var curVersion = "undefined" !== typeof GM_info && GM_info.script && GM_info.script.version ? GM_info.script.version : "2026.11.29.04";
 
 var isNeedUpdate = false;
 
@@ -19743,6 +19774,11 @@ function formatUpdateLogItem(text) {
 const EX_UPDATE_LOG_SECTIONS = [ "新增功能", "改进与修复", "其它" ];
 
 const EX_UPDATE_LOG = {
+    "2026.11.29.04": {
+        "新增功能": [ "【自动举报·类型多选】规则里的举报类型从单选改成多选（按住 Ctrl 点多个），类型按斗鱼举报面板的位掩码合并：选了「垃圾广告营销」+「侮辱谩骂」提交时 subt=3，选几项就是几项的按位或。" ],
+        "改进与修复": [ '【自动举报·旧规则兼容】旧规则里存的单个类型（如 "1"）照旧能读能举报，不需要迁移；没选任何类型时回落到「垃圾广告营销」；填了理由文字仍然并入 128 的「其它」位（3|128=131），与举报面板 reportHandle 的行为一致。' ],
+        "其它": [ "【测试】自动举报回归补第 ⑧ 条：多类型规则命中时报文 subt 必须是合并掩码，加理由后再并 128；面板用例新增「类型下拉必须可多选」与掩码换算断言，npm test 保持全绿。", "【构建】DouyuEx_RL.user.js 与 dist 产物随版本同步重建。" ]
+    },
     "2026.11.29.03": {
         "新增功能": [ "【自动举报·间隔可调】抽屉新增「间隔」输入框（秒，默认 1、最大 10、0 = 不限速），改完立即生效并存进 ExSave_ReportInterval，换房间、重开浏览器都保留。" ],
         "改进与修复": [ "【自动举报·限速】最小发送间隔不再写死在代码里，取值越过范围自动收敛（负数/非数字回落到默认 1 秒，超过 10 秒截到 10 秒），并回显到输入框，不会因为手抖输入让举报停摆或狂发。" ],

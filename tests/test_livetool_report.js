@@ -213,6 +213,9 @@ function testPanelWiring() {
             isOn: function () { return isReportOn; },
             getMinInterval: function () { return LIVE_TOOL_REPORT_MIN_INTERVAL; },
             intervalOf: LiveTool_Report_interval,
+            typeBits: LiveTool_Report_typeBits,
+            selectedBits: LiveTool_Report_selectedTypeBits,
+            applyBits: LiveTool_Report_applyTypeBits,
         };
         `
     );
@@ -233,19 +236,28 @@ function testPanelWiring() {
     const panel = win.document.getElementsByClassName("report__panel")[0];
     assert.ok(panel, "抽屉面板 report__panel 必须存在");
     assert.ok(win.document.getElementById("report__switch"), "开关控件必须存在");
-    assert.ok(win.document.getElementById("report__type"), "举报类型下拉必须存在");
-    assert.strictEqual(win.document.getElementById("report__type").options.length, 6,
+    const typeEl = win.document.getElementById("report__type");
+    assert.ok(typeEl, "举报类型下拉必须存在");
+    assert.strictEqual(typeEl.options.length, 6,
         "举报类型应列出面板的 6 个可选类型（第 7 个是「其它」位，只在填理由时并入）");
+    assert.strictEqual(typeEl.multiple, true, "举报类型必须可多选（与斗鱼举报面板一致）");
+
+    // 多选：选中「垃圾广告营销」+「侮辱谩骂」，提交时类型必须是位掩码 1|2=3
+    typeEl.options[1].selected = true;
+    assert.strictEqual(api.selectedBits(typeEl), 3, "多选两项必须按位或合成 3");
+    assert.strictEqual(api.typeBits("4"), 4, "旧规则的单个位必须照旧可吃");
+    assert.strictEqual(api.typeBits("1,8"), 9, "逗号写法也要能合成");
+    assert.strictEqual(api.typeBits(""), 1, "空值回落到垃圾广告营销");
 
     // 加规则
     win.document.getElementById("report__word").value = "广告";
     win.document.getElementById("report__reason").value = "刷屏";
     win.document.getElementById("report__priority").value = "7";
     win.document.getElementById("report__add").click();
-    assert.deepStrictEqual(api.getRules()["广告"], { type: "1", reason: "刷屏", priority: 7 },
-        "规则必须带类型、理由与优先级入表");
+    assert.deepStrictEqual(api.getRules()["广告"], { type: "3", reason: "刷屏", priority: 7 },
+        "规则必须带合并后的类型掩码、理由与优先级入表");
     const stored = JSON.parse(win.localStorage.getItem("ExSave_Report"));
-    assert.deepStrictEqual(stored["广告"], { type: "1", reason: "刷屏", priority: 7 },
+    assert.deepStrictEqual(stored["广告"], { type: "3", reason: "刷屏", priority: 7 },
         "规则必须写进 ExSave_Report");
 
     /* 改规则重新填：优先级要能回读出来 */
@@ -347,6 +359,29 @@ async function testMinInterval() {
     dom.window.close();
 }
 
+/* ⑧ 多类型规则：规则里放位掩码，报文 subt 必须原样是那个掩码；填了理由再并 128 */
+async function testMultiTypeBits() {
+    console.log("=== ⑧ 多选类型：规则掩码必须原样进 subt ===");
+    const { dom, api, sentReports } = makeSandbox();
+    api.setOn(true);
+    api.setRules({ "广告": { type: "3", reason: "" } });
+    await api.handle(chatmsg("加微信看广告", "刷屏号", "264366275", "multi1"));
+
+    assert.strictEqual(sentReports.length, 1, "多类型规则也必须提交一次");
+    assert.strictEqual(sentReports[0].subt, 3, "选了两项（1|2）时 subt 必须是 3，实际 " + sentReports[0].subt);
+
+    api.resetDone();
+    api.setRules({ "广告": { type: "3", reason: "刷屏引流" } });
+    await api.handle(chatmsg("加微信看广告", "刷屏号", "264366275", "multi2"));
+    assert.strictEqual(sentReports.length, 2);
+    assert.strictEqual(sentReports[1].subt, 3 | 128,
+        "多类型 + 理由时必须是 3|128=131，实际 " + sentReports[1].subt);
+    assert.strictEqual(sentReports[1].otres, "刷屏引流", "理由文字必须原样带上");
+
+    console.log("✓ ⑧ 通过: 多选掩码与 128 位叠加都正确");
+    dom.window.close();
+}
+
 function waitInterval(api, ms) {
     return new Promise(function (resolve) {
         setTimeout(resolve, ms === undefined ? LIVE_TEST_INTERVAL_WAIT : ms);
@@ -362,6 +397,7 @@ const LIVE_TEST_INTERVAL_WAIT = 120;
     testPanelWiring();
     await testPriority();
     await testMinInterval();
+    await testMultiTypeBits();
     console.log("=== 自动举报回归 100% 通过 ===");
 })().catch(function (e) {
     console.error("测试失败:", e && e.stack ? e.stack : e);

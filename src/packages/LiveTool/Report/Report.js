@@ -15,6 +15,8 @@
  * 类型位掩码来自举报面板 types=[0,1,2,4,8,16,32,128]：
  *   1 垃圾广告营销 / 2 侮辱谩骂 / 4 违法反动 / 8 淫秽色情 / 16 嘲讽·不友善 / 32 网络暴力；
  *   128 = 「其它」位，面板在填了理由文字时把它并进 subt，这里保持同一行为。
+ *   举报面板的选项本身可多选，规则里的类型同样是位掩码：选几个就按位或累加（1|2=3），
+ *   旧规则里存的单个位（"1"）照旧能吃，不需要迁移。
  *
  * 限速与优先级：
  *   多条命中不会连着往外喷 —— 相邻两条举报至少间隔 LIVE_TOOL_REPORT_MIN_INTERVAL，
@@ -82,7 +84,7 @@ function LiveTool_Report_insertDom() {
             </select>
             <div class="report__option">
                 <label>词：<input id="report__word" type="text" placeholder="re(正则)=期望匹配" title="普通词：弹幕包含即命中；re(正则)=期望匹配：用正则匹配弹幕，且首个匹配必须与「期望匹配」完全相等才算命中"/></label>
-                <label>类型：<select id='report__type'></select></label>
+                <label>类型：<select id='report__type' multiple size='6' title="可多选：按住 Ctrl（Mac 为 Cmd）点选多个，提交时按位掩码合并"></select></label>
                 <label>优先级：<input id="report__priority" type="text" maxlength="3" placeholder="越大越先匹配" title="数字，越大越优先；同优先级按添加先后"/></label>
                 <label>理由：<input id="report__reason" type="text" maxlength="100" placeholder="可留空，填了按「其它」一并提交"/></label>
                 <label>间隔：<input id="report__interval" type="text" maxlength="4" placeholder="秒，默认1" title="相邻两条举报的最小间隔（秒），0 = 不限速，最大 10"/></label>
@@ -101,6 +103,8 @@ function LiveTool_Report_insertDom() {
         for (let i = 0; i < LiveTool_Report_TYPES.length; i++) {
             typeSelect.options.add(new Option(LiveTool_Report_TYPES[i][1], LiveTool_Report_TYPES[i][0]));
         }
+        /* 多选下拉默认一个都不选，先落一个最常用的，用户再 Ctrl 点别的即可 */
+        if (typeSelect.options.length > 0) typeSelect.options[0].selected = true;
     }
 
     let container = document.getElementsByClassName("livetool")[0];
@@ -159,7 +163,7 @@ function LiveTool_Report_insertFunc() {
             return;
         }
         wordEl.value = word;
-        selectOptionByValue("report__type", String(item.type || "1"));
+        LiveTool_Report_applyTypeBits(typeEl, LiveTool_Report_typeBits(item.type));
         priorityEl.value = String(LiveTool_Report_number(item.priority));
         reasonEl.value = String(item.reason || "");
     };
@@ -178,7 +182,8 @@ function LiveTool_Report_insertFunc() {
             if (word == "") {
                 return;
             }
-            let type = String(typeEl.value || "1");
+            /* 多选：选中的类型按位或合成一个掩码，一个都没选就回落到垃圾广告营销 */
+            let type = String(LiveTool_Report_selectedTypeBits(typeEl) || 1);
             let reason = String(reasonEl.value || "");
             let priority = LiveTool_Report_number(priorityEl.value);
             if (reportWordList.hasOwnProperty(word)) {
@@ -285,6 +290,39 @@ function LiveTool_Report_gs() {
     let proxy = pageWin && pageWin.socketProxy;
     let gs = proxy && proxy.socket && proxy.socket.GS;
     return gs && typeof gs.send === "function" ? gs : null;
+}
+
+/** 规则里的类型 → 位掩码。旧规则存单个位（"1"），新规则存合并结果（"3"），都按位或吃。 */
+function LiveTool_Report_typeBits(value) {
+    let bits = 0;
+    let parts = String(value == null ? "" : value).split(",");
+    for (let i = 0; i < parts.length; i++) {
+        let one = Number(parts[i].trim());
+        if (!isNaN(one) && one > 0) bits = bits | one;
+    }
+    return bits || 1;
+}
+
+/** 面板多选下拉里选中的类型 → 位掩码。 */
+function LiveTool_Report_selectedTypeBits(select) {
+    if (!select) return 0;
+    let bits = 0;
+    for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].selected) {
+            let one = Number(select.options[i].value);
+            if (!isNaN(one) && one > 0) bits = bits | one;
+        }
+    }
+    return bits;
+}
+
+/** 把位掩码回填到多选下拉：哪几位在掩码里就选中哪几项。 */
+function LiveTool_Report_applyTypeBits(select, bits) {
+    if (!select) return;
+    for (let i = 0; i < select.options.length; i++) {
+        let one = Number(select.options[i].value);
+        select.options[i].selected = !isNaN(one) && (one & bits) != 0;
+    }
 }
 
 /** 把面板里填的优先级转成数字：空/非数字一律按 0（=最低，也就是旧规则的行为）。 */

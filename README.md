@@ -4,4 +4,4 @@ Fork from DouyuEx
 
 加了一个神秘功能
 
-安装链接：https://github.com/lidesjiang/DouyuEx-XinBaReporter/releases/download/v2026.11.29.03/DouyuEx_RL.user.js
+安装链接：https://github.com/lidesjiang/DouyuEx-XinBaReporter/releases/download/v2026.11.29.04/DouyuEx_RL.user.js
