@@ -16,6 +16,24 @@
 #report__word {
     width: 70px;
 }
+.report__types {
+    display: inline-block;
+    max-width: 180px;
+    vertical-align: top;
+}
+
+/* 每个举报理由一个标签：点一下即删除，避免多选下拉里看不出到底选了哪几项 */
+.report__type-chip {
+    display: inline-block;
+    margin: 1px 3px 1px 0;
+    padding: 1px 5px;
+    border-radius: 9px;
+    background: rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
 #report__type {
     width: 110px;
 }

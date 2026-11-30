@@ -143,7 +143,7 @@ function LiveTool_Report_insertDom() {
             </select>
             <div class="report__option">
                 <label>词：<input id="report__word" type="text" placeholder="re(正则)=期望匹配" title="普通词：弹幕包含即命中；re(正则)=期望匹配：用正则匹配弹幕，且首个匹配必须与「期望匹配」完全相等才算命中"/></label>
-                <label>类型：<select id='report__type' multiple size='6' title="可多选：按住 Ctrl（Mac 为 Cmd）点选多个，提交时按位掩码合并"></select></label>
+                <label class="report__types-label">类型：<span id="report__types" class="report__types"></span><select id="report__type" title="选一个举报理由就加一个标签，点标签可以删掉"></select></label>
                 <label>优先级：<input id="report__priority" type="text" maxlength="3" placeholder="越大越先匹配" title="数字，越大越优先；同优先级按添加先后"/></label>
                 <label>理由：<input id="report__reason" type="text" maxlength="100" placeholder="可留空，填了按「其它」一并提交"/></label>
                 <label>间隔：<input id="report__interval" type="text" maxlength="4" placeholder="秒，默认1" title="相邻两条举报的最小间隔（秒），0 = 不限速，最大 10"/></label>
@@ -159,12 +159,14 @@ function LiveTool_Report_insertDom() {
     let cell = ExUI.node(ExUI.stack({ html: cellTitle + cellOption + panel, cls: "ui-cell" }));
     if (cell) typeSelect = cell.querySelector("#report__type");
     if (typeSelect) {
+        /* 第一项是占位：选完就跳回它，下一次还能再挑一个类型 */
+        typeSelect.options.add(new Option("＋ 添加举报类型", "0"));
         for (let i = 0; i < LiveTool_Report_TYPES.length; i++) {
             typeSelect.options.add(new Option(LiveTool_Report_TYPES[i][1], LiveTool_Report_TYPES[i][0]));
         }
-        /* 多选下拉默认一个都不选，先落一个最常用的，用户再 Ctrl 点别的即可 */
-        if (typeSelect.options.length > 0) typeSelect.options[0].selected = true;
+        typeSelect.selectedIndex = 0;
     }
+    LiveTool_Report_setTypeChips(cell ? cell.querySelector("#report__types") : null, 1);
 
     let container = document.getElementsByClassName("livetool")[0];
     if (container) {
@@ -222,10 +224,38 @@ function LiveTool_Report_insertFunc() {
             return;
         }
         wordEl.value = word;
-        LiveTool_Report_applyTypeBits(typeEl, LiveTool_Report_typeBits(item.type));
+        LiveTool_Report_setTypeChips(document.getElementById("report__types"), item.type);
         priorityEl.value = String(LiveTool_Report_number(item.priority));
         reasonEl.value = String(item.reason || "");
     };
+
+    /* 点标签即去掉那个举报理由（标签是动态加的，用事件委托） */
+    let typesEl = document.getElementById("report__types");
+    if (typesEl) {
+        typesEl.addEventListener("click", function (event) {
+            let chip = event.target;
+            while (chip && chip != typesEl && typeof chip.getAttribute === "function") {
+                if (chip.getAttribute("data-bit")) {
+                    chip.parentNode.removeChild(chip);
+                    return;
+                }
+                chip = chip.parentNode;
+            }
+        });
+    }
+
+    /* 类型下拉：选一个就追加一个标签，选完跳回占位项，下一次还能再挑 */
+    let typeEl = document.getElementById("report__type");
+    if (typeEl) {
+        typeEl.addEventListener("change", function () {
+            let index = typeEl.selectedIndex;
+            let one = index >= 0 ? Number(typeEl.options[index].value) : 0;
+            if (one > 0) {
+                LiveTool_Report_addTypeChip(document.getElementById("report__types"), one);
+            }
+            typeEl.selectedIndex = 0;
+        });
+    }
 
     let addEl = document.getElementById("report__add");
     if (addEl) {
@@ -241,8 +271,8 @@ function LiveTool_Report_insertFunc() {
             if (word == "") {
                 return;
             }
-            /* 多选：选中的类型按位或合成一个掩码，一个都没选就回落到垃圾广告营销 */
-            let type = String(LiveTool_Report_selectedTypeBits(typeEl) || 1);
+            /* 类型标签按位或合成一个掩码，一个标签都不剩就回落到垃圾广告营销 */
+            let type = String(LiveTool_Report_chipBits(document.getElementById("report__types")) || 1);
             let reason = String(reasonEl.value || "");
             let priority = LiveTool_Report_number(priorityEl.value);
             if (reportWordList.hasOwnProperty(word)) {
@@ -362,26 +392,60 @@ function LiveTool_Report_typeBits(value) {
     return bits || 1;
 }
 
-/** 面板多选下拉里选中的类型 → 位掩码。 */
-function LiveTool_Report_selectedTypeBits(select) {
-    if (!select) return 0;
-    let bits = 0;
-    for (let i = 0; i < select.options.length; i++) {
-        if (select.options[i].selected) {
-            let one = Number(select.options[i].value);
-            if (!isNaN(one) && one > 0) bits = bits | one;
-        }
+/** 位掩码里设置的那几位 → 类型列表（下标与 LiveTool_Report_TYPES 对应）。 */
+function LiveTool_Report_typeChips(bits) {
+    let list = [];
+    for (let i = 0; i < LiveTool_Report_TYPES.length; i++) {
+        let one = Number(LiveTool_Report_TYPES[i][0]);
+        if ((one & bits) != 0) list.push(one);
     }
-    return bits;
+    return list;
 }
 
-/** 把位掩码回填到多选下拉：哪几位在掩码里就选中哪几项。 */
-function LiveTool_Report_applyTypeBits(select, bits) {
-    if (!select) return;
-    for (let i = 0; i < select.options.length; i++) {
-        let one = Number(select.options[i].value);
-        select.options[i].selected = !isNaN(one) && (one & bits) != 0;
+/** 把位掩码画成标签：已有类型就显示名字，位掩码里有但列表外的（旧数据）按数字兜底。 */
+function LiveTool_Report_setTypeChips(holder, value) {
+    if (!holder) return;
+    let bits = LiveTool_Report_typeBits(value);
+    holder.innerHTML = "";
+    let list = LiveTool_Report_typeChips(bits);
+    for (let i = 0; i < list.length; i++) {
+        LiveTool_Report_addTypeChip(holder, list[i]);
     }
+    if (list.length == 0) {
+        holder.setAttribute("data-bits", String(bits));
+        holder.appendChild(document.createTextNode(String(bits)));
+    }
+}
+
+/** 追加一个类型标签（已经有的就不重复加）。标签自己带 data-bit，点一下即删除。 */
+function LiveTool_Report_addTypeChip(holder, bit) {
+    if (!holder || !bit) return;
+    let one = Number(bit);
+    if (isNaN(one) || one <= 0) return;
+    let old = holder.querySelector('[data-bit="' + one + '"]');
+    if (old) return;
+    let name = "类型" + one;
+    for (let i = 0; i < LiveTool_Report_TYPES.length; i++) {
+        if (Number(LiveTool_Report_TYPES[i][0]) == one) name = LiveTool_Report_TYPES[i][1];
+    }
+    let chip = document.createElement("span");
+    chip.className = "report__type-chip";
+    chip.setAttribute("data-bit", String(one));
+    chip.setAttribute("title", "点一下去掉这个举报理由");
+    chip.appendChild(document.createTextNode(name + " ×"));
+    holder.appendChild(chip);
+}
+
+/** 标签集合 → 位掩码。 */
+function LiveTool_Report_chipBits(holder) {
+    if (!holder) return 0;
+    let chips = holder.querySelectorAll("[data-bit]");
+    let bits = 0;
+    for (let i = 0; i < chips.length; i++) {
+        let one = Number(chips[i].getAttribute("data-bit"));
+        if (!isNaN(one) && one > 0) bits = bits | one;
+    }
+    return bits;
 }
 
 /** 把面板里填的优先级转成数字：空/非数字一律按 0（=最低，也就是旧规则的行为）。 */

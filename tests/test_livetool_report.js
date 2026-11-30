@@ -217,8 +217,9 @@ function testPanelWiring() {
             getMinInterval: function () { return LIVE_TOOL_REPORT_MIN_INTERVAL; },
             intervalOf: LiveTool_Report_interval,
             typeBits: LiveTool_Report_typeBits,
-            selectedBits: LiveTool_Report_selectedTypeBits,
-            applyBits: LiveTool_Report_applyTypeBits,
+            chipBits: LiveTool_Report_chipBits,
+            setChips: LiveTool_Report_setTypeChips,
+            addChip: LiveTool_Report_addTypeChip,
         };
         `
     );
@@ -240,17 +241,33 @@ function testPanelWiring() {
     assert.ok(panel, "抽屉面板 report__panel 必须存在");
     assert.ok(win.document.getElementById("report__switch"), "开关控件必须存在");
     const typeEl = win.document.getElementById("report__type");
+    const typesEl = win.document.getElementById("report__types");
     assert.ok(typeEl, "举报类型下拉必须存在");
-    assert.strictEqual(typeEl.options.length, 6,
-        "举报类型应列出面板的 6 个可选类型（第 7 个是「其它」位，只在填理由时并入）");
-    assert.strictEqual(typeEl.multiple, true, "举报类型必须可多选（与斗鱼举报面板一致）");
+    assert.ok(typesEl, "举报类型标签容器必须存在");
+    assert.strictEqual(typeEl.options.length, 7,
+        "下拉应是 6 个类型 + 1 个占位项（第 7 个「其它」位只在填理由时并入）");
+    assert.strictEqual(typesEl.querySelectorAll(".report__type-chip").length, 1,
+        "默认应落一个「垃圾广告营销」标签");
 
-    // 多选：选中「垃圾广告营销」+「侮辱谩骂」，提交时类型必须是位掩码 1|2=3
-    typeEl.options[1].selected = true;
-    assert.strictEqual(api.selectedBits(typeEl), 3, "多选两项必须按位或合成 3");
+    // 递增选择：再挑一个就多一个标签，选完下拉跳回占位项
+    typeEl.selectedIndex = 2;
+    typeEl.dispatchEvent(new win.Event("change"));
+    assert.strictEqual(typesEl.querySelectorAll(".report__type-chip").length, 2,
+        "再选一个类型必须追加一个标签");
+    assert.strictEqual(typeEl.selectedIndex, 0, "选完必须跳回占位项，否则选不了同一个类型第二次");
+    assert.strictEqual(api.chipBits(typesEl), 3, "两个标签必须按位或合成 3");
+
+    // 点标签即删除
+    typesEl.querySelectorAll(".report__type-chip")[1].click();
+    assert.strictEqual(api.chipBits(typesEl), 1, "点掉的标签不许再计入掩码");
+
     assert.strictEqual(api.typeBits("4"), 4, "旧规则的单个位必须照旧可吃");
     assert.strictEqual(api.typeBits("1,8"), 9, "逗号写法也要能合成");
     assert.strictEqual(api.typeBits(""), 1, "空值回落到垃圾广告营销");
+
+    // 重新选回「侮辱谩骂」，让后面的规则断言拿到 1|2=3
+    api.addChip(typesEl, 2);
+    assert.strictEqual(api.chipBits(typesEl), 3, "补回标签后掩码应回到 3");
 
     // 加规则
     win.document.getElementById("report__word").value = "广告";
@@ -267,6 +284,8 @@ function testPanelWiring() {
     win.document.getElementById("report__select").selectedIndex = 0;
     win.document.getElementById("report__select").onclick();
     assert.strictEqual(win.document.getElementById("report__priority").value, "7", "选中已有规则时优先级必须回填");
+    assert.strictEqual(api.chipBits(win.document.getElementById("report__types")), 3,
+        "选中已有规则时类型标签必须按掩码回填");
 
     // 开开关 → 写 ExSave_isReport 的 rooms
     const sw = win.document.getElementById("report__switch");
