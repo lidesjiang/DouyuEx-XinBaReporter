@@ -12,9 +12,13 @@
  * 服务端受理结果只回 {type:"chatmsgrep", state:"1"}，面板不弹任何提示，
  * 所以这里也不假装有回执 —— 只在控制台留一条可核对的记录。
  *
- * 类型位掩码来自举报面板 types=[0,1,2,4,8,16,32,128]：
- *   1 垃圾广告营销 / 2 侮辱谩骂 / 4 违法反动 / 8 淫秽色情 / 16 嘲讽·不友善 / 32 网络暴力；
- *   128 = 「其它」位，面板在填了理由文字时把它并进 subt，这里保持同一行为。
+ * 类型位掩码来自举报面板 types=[0,1,2,4,8,16,32,128]，面板的 6 个可选项实际按位是
+ *   types[1]=1 / types[2]=2 / types[3]=4 / types[4]=8 / types[5]=16 / types[7]=128：
+ *   1 垃圾广告营销 / 2 侮辱谩骂 / 4 违法反动 / 8 淫秽色情 / 16 嘲讽·不友善 / 128 网络暴力。
+ *   注意 32（types[6]）在面板里没有任何选项使用，早期把 32 当网络暴力是错的 ——
+ *   旧规则里存的 32 在 typeBits() 里按旧含义迁到 128。
+ *   面板自己填了理由文字会把它再或上一个 types[7]（也就是 128 网络暴力），这里不跟：
+ *   那会把每条带理由的举报都标成网络暴力，理由文字照原样进 otres 就够。
  *   举报面板的选项本身可多选，规则里的类型同样是位掩码：选几个就按位或累加（1|2=3），
  *   旧规则里存的单个位（"1"）照旧能吃，不需要迁移。
  *
@@ -30,10 +34,8 @@ const LiveTool_Report_TYPES = [
     ["4", "违法反动"],
     ["8", "淫秽色情"],
     ["16", "嘲讽/不友善"],
-    ["32", "网络暴力"]
+    ["128", "网络暴力"]
 ];
-
-const LIVE_TOOL_REPORT_TYPE_OTHER = 128;
 
 /* 相邻两条举报的最小间隔（毫秒）：默认 1 秒，面板可改，存 ExSave_ReportInterval。
    ponytail: 上限 10 秒（再慢就没意义了）、下限 0，够用；真需要更细的分级再说。 */
@@ -389,6 +391,8 @@ function LiveTool_Report_typeBits(value) {
         let one = Number(parts[i].trim());
         if (!isNaN(one) && one > 0) bits = bits | one;
     }
+    /* 旧规则把 32 当网络暴力（面板里 32 其实没有选项，网络暴力是 128）：按旧含义迁过来 */
+    if ((bits & 32) != 0) bits = (bits & ~32) | 128;
     return bits || 1;
 }
 
@@ -476,9 +480,9 @@ function LiveTool_Report_send(cid, typeBits, reason, packetRid) {
         ExGuard_warn("自动举报", "未找到页面 socketProxy.socket.GS（举报通道没就绪），本条跳过");
         return false;
     }
+    /* 只发规则里选中的类型位；填理由不再额外置位（面板那个 types[7]=128 就是网络暴力） */
     let bits = Number(typeBits) || 0;
     let text = String(reason || "");
-    if (text.length > 0) bits = bits | LIVE_TOOL_REPORT_TYPE_OTHER;
     try {
         gs.send({
             type: "chatmsgrep",

@@ -16,7 +16,7 @@ try {
  * 而插件不会有任何提示（斗鱼举报面板本身也不回执）。所以这里钉住四件事：
  *  ① 没开开关、没命中规则、自己发的弹幕 —— 一条都不许发；
  *  ② 命中的报文形状必须与举报面板 reportHandle 一致（字段名错一个服务端就当无效）；
- *  ③ 填了理由文本时类型位要多带上 128（面板 types[7]，否则理由会被丢弃）；
+ *  ③ 填了理由文本不许偷偷改类型位（面板 types[7]=128 是网络暴力，不是「其它位」）；
  *  ④ 举报通道没就绪 / 缺 cid / 同一条弹幕重复到达 —— 不许抛错，也不许重复提交。
  */
 const SRC_DIR = process.env.LIVETOOL_SRC_DIR || path.join(__dirname, "..");
@@ -78,6 +78,7 @@ function makeSandbox(opts) {
             setMinInterval: function (ms) { LIVE_TOOL_REPORT_MIN_INTERVAL = ms; },
             getMinInterval: function () { return LIVE_TOOL_REPORT_MIN_INTERVAL; },
             intervalOf: LiveTool_Report_interval,
+            typeBits: LiveTool_Report_typeBits,
             getQueue: function () { return reportQueue; },
             getLastSentAt: function () { return reportLastSentAt; },
             watchResult: LiveTool_Report_watchResult,
@@ -136,15 +137,15 @@ async function testHitPacket() {
     assert.strictEqual(p.suid, "", "报文没有 rel 字段，suid 留空");
     assert.strictEqual(p.pid, "", "报文没有 pid 字段，pid 留空");
 
-    // 填了理由：类型位并上 128（面板 types[7]）
+    // 填了理由：类型位必须原样是选中的那一位，不许被理由文字改成网络暴力
     api.resetDone();
     api.setRules({ "广告": { type: "2", reason: "刷屏引流" } });
     await api.handle(chatmsg("加微信看广告", "刷屏号", "264366275", "def456"));
     assert.strictEqual(sentReports.length, 2);
-    assert.strictEqual(sentReports[1].subt, 2 | 128, "填了理由必须并上 128 位，实际 " + sentReports[1].subt);
+    assert.strictEqual(sentReports[1].subt, 2, "填了理由不许改类型位（128 是网络暴力），实际 " + sentReports[1].subt);
     assert.strictEqual(sentReports[1].otres, "刷屏引流", "理由文字必须原样带上");
 
-    console.log("✓ ② 通过: 字段名/位掩码/理由 128 位均与面板一致");
+    console.log("✓ ② 通过: 字段名/位掩码原样、理由只进 otres");
     dom.window.close();
 }
 
@@ -396,11 +397,18 @@ async function testMultiTypeBits() {
     api.setRules({ "广告": { type: "3", reason: "刷屏引流" } });
     await api.handle(chatmsg("加微信看广告", "刷屏号", "264366275", "multi2"));
     assert.strictEqual(sentReports.length, 2);
-    assert.strictEqual(sentReports[1].subt, 3 | 128,
-        "多类型 + 理由时必须是 3|128=131，实际 " + sentReports[1].subt);
+    assert.strictEqual(sentReports[1].subt, 3,
+        "多类型 + 理由也必须只是 3，不许被理由改成网络暴力，实际 " + sentReports[1].subt);
     assert.strictEqual(sentReports[1].otres, "刷屏引流", "理由文字必须原样带上");
 
-    console.log("✓ ⑧ 通过: 多选掩码与 128 位叠加都正确");
+    /* 网络暴力：面板里是 types[7]=128；32 是面板没用的空位，旧规则里存 32 按旧含义迁到 128 */
+    api.resetDone();
+    api.setRules({ "广告": { type: "128", reason: "" } });
+    await api.handle(chatmsg("加微信看广告", "刷屏号", "264366275", "multi3"));
+    assert.strictEqual(sentReports[2].subt, 128, "网络暴力必须是 128，实际 " + sentReports[2].subt);
+    assert.strictEqual(api.typeBits("32"), 128, "旧规则的 32 必须迁到网络的 128，实际 " + api.typeBits("32"));
+
+    console.log("✓ ⑧ 通过: 多选掩码原样进 subt、理由不改类型位、网络暴力=128");
     dom.window.close();
 }
 
